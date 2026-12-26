@@ -1,5 +1,5 @@
-# Builds the AntiGem website (its own repository, santoshkurmi/antigem_website) and publishes it to this repository's
-# GitHub Pages: https://santoshkurmi.github.io/antigem/
+# Builds the PRIYO CODEX website (its own repository, santoshkurmi/antigem_website) and publishes it to this repository's
+# GitHub Pages: https://github.com/FRAF39/FRAF1/
 #
 # The website's source is not in this repository: this workflow checks it out, builds it and deploys the result.
 # Runs when you press "Run workflow" (Actions → Website → Run workflow), after pushing changes to the website.
@@ -52,7 +52,7 @@ jobs:
         working-directory: website
         env:
           SITE_BASE: /antigem/
-          VITE_SITE_URL: https://santoshkurmi.github.io/antigem
+          VITE_SITE_URL: https://github.com/FRAF39/FRAF1
         run: pnpm build
 
       - name: Configure Pages

@@ -1,4 +1,4 @@
-name: PRIYO debug build (manual)
+name: PRIYO CODEX debug build (manual)
 on:
   workflow_dispatch:
 permissions:
@@ -8,12 +8,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - name: Check required source submodules
+      # Termux sources are bundled in the source ZIP; do not fetch moving upstream branches.
+      - name: Check bundled Termux source files
         run: |
-          test -f termux-am/build.gradle -o -f termux-am/build.gradle.kts || { echo "TermuxAm source is missing; restore the exact upstream submodule revision before building."; exit 1; }
-          test -f termux-terminal-emulator/terminal-emulator/build.gradle -o -f termux-terminal-emulator/terminal-emulator/build.gradle.kts || { echo "termux-app source is missing; restore the exact upstream submodule revision before building."; exit 1; }
+          test -f termux-am/app/src/main/AndroidManifest.xml
+          test -f termux-terminal-emulator/terminal-emulator/src/main/jni/Android.mk
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,6 +24,6 @@ jobs:
       - run: chmod +x gradlew && ./gradlew :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: priyo-debug-apk
+          name: priyo-codex-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
