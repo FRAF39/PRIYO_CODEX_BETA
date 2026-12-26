@@ -44,7 +44,7 @@ import (
 )
 
 func printUsage() {
-	fmt.Println(`antiGem Go IDE Server & AGY Hub Supervisor
+	fmt.Println(`PRIYO CODEX Go IDE Server & AGY Hub Supervisor
 
 Usage:
   go run main.go [flags]
@@ -75,7 +75,7 @@ Flags:
   --no-telemetry            Block AGY hub Clearcut uploads through an authenticated loopback proxy
   --agy-data-dir <name>     agy history folder under ~/.gemini (default antigravity-cli; antigravity, antigravity-ide)
   --native-host [--socket <path>]
-                            Chrome native messaging host of the AntiGem browser extension (started by Chrome)
+                            Chrome native messaging host of the PRIYO CODEX browser extension (started by Chrome)
   -d, --dir <path>          Custom workspace directory
   -h, --help                Show help documentation`)
 }
@@ -158,12 +158,12 @@ func stdoutIsTerminal() bool {
 }
 
 func main() {
-	// `agy_ide_bridge relocate-debs …`: AntiGem's apt hook and dpkg wrapper rewrite Termux .debs with it (see
+	// `agy_ide_bridge relocate-debs …`: PRIYO CODEX's apt hook and dpkg wrapper rewrite Termux .debs with it (see
 	// pkg/relocate); nothing of the bridge itself starts
 	if len(os.Args) > 1 && os.Args[1] == "relocate-debs" {
 		os.Exit(relocate.Main(os.Args[2:], os.Stdin, os.Stdout, os.Stderr))
 	}
-	// Chrome native messaging host of the AntiGem browser extension (desktop): stdin/stdout belong to Chrome, so
+	// Chrome native messaging host of the PRIYO CODEX browser extension (desktop): stdin/stdout belong to Chrome, so
 	// dispatch before anything else runs or prints. On Windows Chrome starts the bridge itself (no wrapper script adds
 	// the flag): its first argument is then the caller's origin
 	for _, a := range os.Args[1:] {
@@ -333,7 +333,7 @@ func main() {
 		}
 		patchTarget := hub.ResolvePatchTarget(resolvedBin)
 		fmt.Println("\033[1;36m============================================================\033[0m")
-		fmt.Println("\033[1;33m  ⚡ antiGem AGY Binary Header Unpatcher\033[0m")
+		fmt.Println("\033[1;33m  ⚡ PRIYO CODEX AGY Binary Header Unpatcher\033[0m")
 		fmt.Println("\033[1;36m============================================================\033[0m")
 		fmt.Printf("  \033[1m• Target Binary:\033[0m  %s\n", patchTarget)
 
@@ -390,7 +390,7 @@ func main() {
 
 	// Stylized Banner
 	fmt.Println("\033[1;36m============================================================\033[0m")
-	fmt.Println("\033[1;32m  ⚡ antiGem Go IDE Server & AGY Hub Supervisor\033[0m")
+	fmt.Println("\033[1;32m  ⚡ PRIYO CODEX Go IDE Server & AGY Hub Supervisor\033[0m")
 	fmt.Println("\033[1;36m============================================================\033[0m")
 	fmt.Printf("  \033[1m• IDE Server Port:\033[0m  http://%s:%s\n", cfg.Bind, cfg.Port)
 	fmt.Printf("  \033[1m• Projects Dir:\033[0m     %s\n", cfg.ProjectsBaseDir)
@@ -502,7 +502,7 @@ func main() {
 	// Agent memory: memory files and chat history the agents read (~/.antigem/memory), shared by every agent
 	mux.Handle("/api/memory/", memory.NewManager(cfg.HomeDir))
 
-	// Custom AntiGem plugins on disk: list, install (ZIP or GitHub repository), update, remove, export
+	// Custom PRIYO CODEX plugins on disk: list, install (ZIP or GitHub repository), update, remove, export
 	pluginMgr := plugins.NewManager(cfg.HomeDir)
 	mux.Handle("/api/custom-plugins/", pluginMgr)
 
@@ -705,7 +705,7 @@ func main() {
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
 			w.Header().Set("Content-Type", "text/plain")
-			_, _ = w.Write([]byte(fmt.Sprintf("antiGem IDE Server running on :%s\n", cfg.Port)))
+			_, _ = w.Write([]byte(fmt.Sprintf("PRIYO CODEX IDE Server running on :%s\n", cfg.Port)))
 			return
 		}
 		http.NotFound(w, r)
@@ -848,7 +848,7 @@ func main() {
 		}
 	}()
 
-	fmt.Printf(" \033[32m🚀 antiGem IDE Server running at http://%s:%s\033[0m\n\n", cfg.Bind, cfg.Port)
+	fmt.Printf(" \033[32m🚀 PRIYO CODEX IDE Server running at http://%s:%s\033[0m\n\n", cfg.Bind, cfg.Port)
 
 	// Determine if AGY Hub should be started
 	shouldStartHub := false
@@ -908,7 +908,7 @@ func main() {
 	}
 
 	<-stopChan
-	fmt.Println("\n🛑 Shutting down antiGem server gracefully...")
+	fmt.Println("\n🛑 Shutting down PRIYO CODEX server gracefully...")
 
 	// 1. Close all active WebSocket client connections immediately
 	h.StopAgyAccountWatcher()
@@ -938,7 +938,7 @@ func main() {
 	_ = server.Shutdown(ctx)
 	_ = server.Close()
 
-	fmt.Println("✅ antiGem Go server stopped.")
+	fmt.Println("✅ PRIYO CODEX Go server stopped.")
 	runLogFile.Close()
 	os.Exit(0)
 }

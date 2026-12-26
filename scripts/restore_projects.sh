@@ -11,7 +11,7 @@ if [ -z "${BASH_VERSION:-}" ]; then
 fi
 
 # ==============================================================================
-# antiGem IDE & AGY Projects Restorer
+# PRIYO CODEX IDE & AGY Projects Restorer
 # ==============================================================================
 set -euo pipefail
 

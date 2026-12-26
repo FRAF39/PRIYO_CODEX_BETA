@@ -1092,7 +1092,7 @@ internal fun ServersSubScreen(
                 }
             }
         } else {
-            // ----- local binaries (AntiGem's built-in environment) -----
+            // ----- local binaries (PRIYO CODEX's built-in environment) -----
             Card(Modifier.searchableSetting(
                 SettingsSection.SERVERS, L.settings.serversSettings.agentPathsInAntigem, hint = L.settings.serversSettings.forAdvancedUseOnlyLeaveThem,
                 keywords = "binary location claude codex"

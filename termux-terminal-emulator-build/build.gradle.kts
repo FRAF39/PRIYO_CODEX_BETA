@@ -5,7 +5,7 @@ plugins {
 private val terminalSources = rootProject.file("termux-terminal-emulator/terminal-emulator/src/main")
 private val terminalMakefile = terminalSources.resolve("jni/Android.mk")
 check(terminalMakefile.isFile) {
-    "Termux terminal sources are missing. Run git submodule update --init termux-terminal-emulator."
+    "Bundled Termux terminal sources are missing at termux-terminal-emulator/terminal-emulator/src/main."
 }
 
 android {

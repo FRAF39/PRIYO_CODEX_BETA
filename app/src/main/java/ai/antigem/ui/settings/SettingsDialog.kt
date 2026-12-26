@@ -1514,7 +1514,7 @@ private fun AntigravitySettingsMenu(
     )
 }
 
-/** Settings → Termux Support: the features that work with Termux companion apps (they share AntiGem's UID). */
+/** Settings → Termux Support: the features that work with Termux companion apps (they share PRIYO CODEX's UID). */
 @Composable
 private fun TermuxSupportMenu(
     cardBg: Color,
@@ -1697,8 +1697,8 @@ private fun rememberDeviceToolRows(onNavigate: (SettingsSection) -> Unit): Devic
 }
 
 /**
- * Settings → Termux Support → Termux:API: how termux-api commands are handled, by AntiGem's built-in
- * handlers or by the external Termux:API companion app (it shares AntiGem's UID).
+ * Settings → Termux Support → Termux:API: how termux-api commands are handled, by PRIYO CODEX's built-in
+ * handlers or by the external Termux:API companion app (it shares PRIYO CODEX's UID).
  */
 @Composable
 private fun TermuxApiSubScreen(cardBg: Color, cardBorder: BorderStroke) {
@@ -1839,7 +1839,7 @@ private fun TermuxApiSubScreen(cardBg: Color, cardBorder: BorderStroke) {
             command = cmd,
             onDismiss = {
                 activeCommandExecution = null
-                // a package just installed: its own libexec/termux-api is moved aside and AntiGem's put back
+                // a package just installed: its own libexec/termux-api is moved aside and PRIYO CODEX's put back
                 scope.launch(Dispatchers.IO) { env.ensureTermuxApiDispatcher(context) }
             }
         )
@@ -5757,7 +5757,7 @@ private fun TerminalSubScreen(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
                         ) {
                             Text(
-                                text = "user@antigem ~ \$ ls -la  AaBbCc 0123 [] {} ->",
+                                text = "user@priyo-codex ~ \$ ls -la  AaBbCc 0123 [] {} ->",
                                 fontFamily = previewFamily,
                                 fontSize = 12.sp,
                                 color = ai.antigem.theme.ThemeTerminal.on(Color.White),
@@ -6063,7 +6063,7 @@ private fun TerminalSubScreen(
 }
 
 /**
- * "Delete all app data": a warning, the typed confirmation, a countdown, then Android wipes AntiGem's data (the app
+ * "Delete all app data": a warning, the typed confirmation, a countdown, then Android wipes PRIYO CODEX's data (the app
  * closes). [show] opens it; [onShown] resets the caller's flag.
  */
 @Composable
@@ -10593,7 +10593,7 @@ private fun AboutSubScreen(
 
                 HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
 
-                // which APK this is: normal (AntiGem-v….apk), chroot (-chroot.apk) or x86_64 (-x86_64.apk, has the chroot)
+                // which APK this is: normal (PRIYO CODEX-v….apk), chroot (-chroot.apk) or x86_64 (-x86_64.apk, has the chroot)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

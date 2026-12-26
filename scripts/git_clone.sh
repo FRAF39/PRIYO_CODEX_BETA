@@ -11,7 +11,7 @@ if [ -z "${BASH_VERSION:-}" ]; then
 fi
 
 # ==============================================================================
-# antiGem Git Repository Cloner
+# PRIYO CODEX Git Repository Cloner
 # Usage: git_clone <public https url> [folder name]
 # Clones into $HOME/<folder name>; the name defaults to the repository's name.
 # ==============================================================================

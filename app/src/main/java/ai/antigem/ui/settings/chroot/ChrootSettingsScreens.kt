@@ -353,7 +353,7 @@ fun ChrootManageScreen(
                         ChrootManager.runTask(context, L.settings.chrootSettingsScreens.deletingName(install.name)) { log ->
                             if (wasActive) LocalServerManager.stopServerCompletely()
                             ChrootManager.delete(context, install, log).also { r ->
-                                // the phone is back on AntiGem's environment: reopen so everything starts there
+                                // the phone is back on PRIYO CODEX's environment: reopen so everything starts there
                                 if (r.ok && wasActive) ChrootManager.reopenApp(context)
                                 else if (r.ok) scope.launch { onDeleted() }
                             }
@@ -771,7 +771,7 @@ private fun ChrootPackagesSection(install: ChrootInstall, cardBg: Color, cardBor
 private fun ChrootUserSection(install: ChrootInstall, cardBg: Color, cardBorder: BorderStroke) {
     val context = LocalContext.current
     var password by remember { mutableStateOf("") }
-    ChrootSection(L.settings.chrootSettingsScreens.userUser(install.user), "Its uid is AntiGem's own (${android.os.Process.myUid()}), so files it shares with the app belong to both",
+    ChrootSection(L.settings.chrootSettingsScreens.userUser(install.user), "Its uid is PRIYO CODEX's own (${android.os.Process.myUid()}), so files it shares with the app belong to both",
         Icons.Outlined.Person, AppColors.accentPink, cardBg, cardBorder) {
         OutlinedTextField(password, { password = it.replace("\n", "") }, label = { Text(L.settings.chrootSettingsScreens.newPassword) }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())

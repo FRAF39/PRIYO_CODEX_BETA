@@ -1,10 +1,10 @@
-# Your own build of AntiGem: package name, app name and icon
+# Your own build of PRIYO CODEX: package name, app name and icon
 
-This guide is for people who build AntiGem under their **own package name** (application ID), app name and icon.
+This guide is for people who build PRIYO CODEX under their **own package name** (application ID), app name and icon.
 Most people who tried it got an app that starts but whose terminal, `pkg`/`apt` and agents are broken. This happens
-because of how AntiGem runs Termux packages. Read section 1 first. Everything else is a checklist.
+because of how PRIYO CODEX runs Termux packages. Read section 1 first. Everything else is a checklist.
 
-Only the main app is covered. AntiGem's Termux:API and Termux:X11 companion apps (`<package>.api`, `<package>.x11`) are
+Only the main app is covered. PRIYO CODEX's Termux:API and Termux:X11 companion apps (`<package>.api`, `<package>.x11`) are
 separate projects. If you want them for your package name, you have to work them out yourself.
 
 ---
@@ -16,8 +16,8 @@ separate projects. If you want them for your package name, you have to work them
 3. [Change the app name](#3-change-the-app-name)
 4. [Change the icon](#4-change-the-icon)
 5. [Signing key](#5-signing-key)
-6. [Running next to the real AntiGem on one phone](#6-running-next-to-the-real-antigem-on-one-phone)
-7. [Other things that still point at AntiGem](#7-other-things-that-still-point-at-antigem)
+6. [Running next to the real PRIYO CODEX on one phone](#6-running-next-to-the-real-antigem-on-one-phone)
+7. [Other things that still point at PRIYO CODEX](#7-other-things-that-still-point-at-antigem)
 8. [After installing: the Linux environment](#8-after-installing-the-linux-environment)
 9. [Check that it works](#9-check-that-it-works)
 10. [Troubleshooting](#10-troubleshooting)
@@ -26,7 +26,7 @@ separate projects. If you want them for your package name, you have to work them
 
 ## 1. The one rule: the package name must be exactly 10 characters
 
-AntiGem does not compile its own Linux packages. It downloads the official **Termux** bootstrap and installs
+PRIYO CODEX does not compile its own Linux packages. It downloads the official **Termux** bootstrap and installs
 the official **Termux** `.deb` packages (`pkg install …`). Termux builds all of them for one fixed folder:
 
 ```
@@ -34,7 +34,7 @@ the official **Termux** `.deb` packages (`pkg install …`). Termux builds all o
 ```
 
 That path is compiled into the binaries, libraries, scripts and symlinks. Android gives each app its own folder:
-`/data/data/<your package>/files`. So AntiGem rewrites every `com.termux` in those files to its own package name. It
+`/data/data/<your package>/files`. So PRIYO CODEX rewrites every `com.termux` in those files to its own package name. It
 does this **byte for byte**, without moving anything inside a binary. That is only possible when the new name has the
 **same length as `com.termux`: 10 characters**. The code is in
 `app/src/main/java/ai/antigem/data/local/TermuxRelocation.kt`:
@@ -52,8 +52,8 @@ exist in your app. Then bash, apt, `pkg install`, the IDE bridge and the agents 
 | Package name | Length | Works? |
 |---|---|---|
 | `com.termux` | 10 | the length to match |
-| `ai.antigem` | 10 | yes (AntiGem release) |
-| `ai.antidev` | 10 | yes (AntiGem debug) |
+| `ai.antigem` | 10 | yes (PRIYO CODEX release) |
+| `ai.antidev` | 10 | yes (PRIYO CODEX debug) |
 | `io.mycoder` | 10 | yes |
 | `dev.agentx` | 10 | yes |
 | `com.mycode` | 10 | yes |
@@ -109,7 +109,7 @@ if (variant.buildType == "debug" && !isX86) variant.applicationId.set("ai.antide
 
 Change `"ai.antidev"` to a second 10-character name of your own (for example `io.mycodev`). If you want debug and
 release to be the same app, delete the line. Do **not** leave it as `ai.antidev`: your debug build would then be the
-same app as AntiGem's debug build.
+same app as PRIYO CODEX's debug build.
 
 ### 2.3 The `am` command (termux-am)
 
@@ -135,7 +135,7 @@ becomes:
 am startservice -a "io.mycoder.service_wake_lock" "io.mycoder/io.mycoder.app.TermuxService"
 ```
 
-So a class named **`io.mycoder.app.TermuxService`** must exist. AntiGem has these small wrapper classes in
+So a class named **`io.mycoder.app.TermuxService`** must exist. PRIYO CODEX has these small wrapper classes in
 `app/src/main/java/ai/antigem/app/`:
 
 | File | Classes | Used by |
@@ -190,14 +190,14 @@ with any package prefix.
 
 | What | File | Key |
 |---|---|---|
-| Name under the launcher icon (release) | `app/src/main/res/values/strings.xml` | `app_name` (`AntiGem`) |
-| Name of a beta release | `app/src/beta/res/values/strings.xml` | `app_name` (`AntiGem Beta`) |
-| Name of debug builds | `app/src/debug/res/values/strings.xml` | `app_name` (`AntiGem Dev`) |
+| Name under the launcher icon (release) | `app/src/main/res/values/strings.xml` | `app_name` (`PRIYO CODEX`) |
+| Name of a beta release | `app/src/beta/res/values/strings.xml` | `app_name` (`PRIYO CODEX Beta`) |
+| Name of debug builds | `app/src/debug/res/values/strings.xml` | `app_name` (`PRIYO CODEX Dev`) |
 | Terminal launcher entry | `app/src/main/res/values/strings.xml` | `anti_term_name` (`AntiTerm`) |
 | Network Interceptor launcher entry | `app/src/main/res/values/strings.xml` | `interceptor_name` |
 | Classic terminal launcher entry | `app/src/main/res/values/strings.xml` | `termux_name` (`Termux`) |
 
-The texts inside the app ("AntiGem" in settings, dialogs and onboarding) come from
+The texts inside the app ("PRIYO CODEX" in settings, dialogs and onboarding) come from
 `app/src/main/assets/i18n/en.json` (keys are read through `L.…`). Changing them is optional. If you edit them,
 change only the values and keep the keys. The build generates the `L` class from this file.
 
@@ -228,7 +228,7 @@ Optional, for a complete rebrand:
 |---|---|
 | `app/src/main/res/drawable/ic_notif_antigem.xml` | the small notification icon (a white, single-color shape) |
 | `app/src/main/res/drawable/splash_prism_animated.xml` | the animated logo of the start screen |
-| `app/src/main/res/drawable/splash_wordmark.xml` | the "AntiGem" wordmark under it (Android 12+) |
+| `app/src/main/res/drawable/splash_wordmark.xml` | the "PRIYO CODEX" wordmark under it (Android 12+) |
 | `app/src/main/res/drawable/splash_background.xml`, `res/values/splash_colors.xml` | the start screen's background |
 | `app/src/main/res/drawable/ic_termux_foreground.xml`, `ic_termux_background.xml` | the icon of the "Termux" classic terminal entry |
 
@@ -248,7 +248,7 @@ or its passwords. Debug builds use Android Studio's debug key and need nothing.
 
 ---
 
-## 6. Running next to the real AntiGem on one phone
+## 6. Running next to the real PRIYO CODEX on one phone
 
 Your app has its own package name, so it installs as a separate app. Two things are still shared:
 
@@ -257,11 +257,11 @@ Your app has its own package name, so it installs as a separate app. Two things 
 
   | Build | `BRIDGE_PORT` | `HUB_PORT` | `BROWSER_MCP_PORT` |
   |---|---|---|---|
-  | AntiGem release (`ai.antigem`) | 1236 | 1237 | 8767 |
-  | AntiGem debug (`ai.antidev`) | 1238 | 1239 | 8768 |
+  | PRIYO CODEX release (`ai.antigem`) | 1236 | 1237 | 8767 |
+  | PRIYO CODEX debug (`ai.antidev`) | 1238 | 1239 | 8768 |
   | the old `com.termux` build | 1234 | 1235 | 8765 |
 
-  If your build uses the same ports as an AntiGem that is installed and running, they block each other. Pick unused
+  If your build uses the same ports as an PRIYO CODEX that is installed and running, they block each other. Pick unused
   numbers, for example 1250/1251/8770 for release and 1252/1253/8771 for debug. The Ubuntu chroot uses the bridge and
   hub ports + 100 (`CHROOT_PORT_OFFSET` in `AuthPreferences.kt`), so those must be free too.
 - **The Ubuntu chroot folder (rooted phones only).** Both apps use `/data/local/antigem` (`BASE_DIR` in
@@ -269,15 +269,15 @@ Your app has its own package name, so it installs as a separate app. Two things 
 
 ---
 
-## 7. Other things that still point at AntiGem
+## 7. Other things that still point at PRIYO CODEX
 
 None of these break your build. Change them when you publish your own app:
 
 | What | Where | Why |
 |---|---|---|
-| In-app updater | `DEFAULT_VERSION_URL` in `app/src/main/java/ai/antigem/data/updater/AppUpdateManager.kt`, and the APK URL in the same file | It reads AntiGem's `version.json` and offers **AntiGem's** APKs. Those have another package name and install as a second app. Point it to your own `version.json` and releases, or turn off update checks. |
-| "Report a crash" link | `ISSUES_URL` in `app/src/main/java/ai/antigem/crash/CrashActivity.kt` | Crash reports would go to AntiGem's issue tracker. |
-| About and GitHub links | `SettingsDialog.kt`, `AppUpdateDialog.kt`, `ChrootBuildScreen.kt` (search for `github.com/antigem`) | They open AntiGem's pages. |
+| In-app updater | `DEFAULT_VERSION_URL` in `app/src/main/java/ai/antigem/data/updater/AppUpdateManager.kt`, and the APK URL in the same file | It reads PRIYO CODEX's `version.json` and offers **PRIYO CODEX's** APKs. Those have another package name and install as a second app. Point it to your own `version.json` and releases, or turn off update checks. |
+| "Report a crash" link | `ISSUES_URL` in `app/src/main/java/ai/antigem/crash/CrashActivity.kt` | Crash reports would go to PRIYO CODEX's issue tracker. |
+| About and GitHub links | `SettingsDialog.kt`, `AppUpdateDialog.kt`, `ChrootBuildScreen.kt` (search for `github.com/antigem`) | They open PRIYO CODEX's pages. |
 | Bundled helper scripts | `app/src/main/assets/bin/` (`backup_*`, `restore_*`, `git_clone`) | Their first line is `#!/data/data/ai.antigem/files/usr/bin/bash`. The app runs them through bash, so they work. You only need to change this line if users run these scripts directly in the terminal. |
 
 ---
@@ -290,7 +290,7 @@ name is not 10 characters.
 
 - **Minimal** (the official Termux bootstrap) is built for `com.termux`. It is rewritten completely for your package
   name, and so is every package you install later with `pkg`/`apt`/`dpkg`. Nothing else is needed.
-- **Full environment** (AntiGem's ready-made rootfs from its GitHub release) was made by the AntiGem app, so its files
+- **Full environment** (PRIYO CODEX's ready-made rootfs from its GitHub release) was made by the PRIYO CODEX app, so its files
   say `ai.antigem` instead of `com.termux`. The **paths** in it (`/data/data/ai.antigem/…`) are rewritten for your
   package name, so the shell, apt and the agents work. But a few `termux-tools` scripts also contain `ai.antigem` as the
   **app name**, and those are not rewritten. As a result, `termux-open`, `xdg-open`, `termux-wake-lock`,
@@ -340,6 +340,6 @@ From the PC, `adb shell pm list packages | grep mycoder` should list your packag
 | Debug build works but release doesn't (or the other way round) | Only one of the two names is 10 characters | Check both `applicationId` and the debug `variant.applicationId.set(…)` line (2.2) |
 | `termux-open`, `termux-wake-lock` or `termux-setup-storage` do nothing, and `am` or logcat shows a `SecurityException` naming `ai.antigem` | `am` still sends as `ai.antigem` | Section 2.3 |
 | Same commands fail and logcat says the component or class is not found (`…/io.mycoder.app.TermuxService`) | The shim classes still have the `ai.antigem.app` names | Section 2.4 |
-| Same commands try to reach `ai.antigem` (logcat) after a **Full environment** install | The hosted rootfs's scripts still name AntiGem | `pkg reinstall termux-tools` (section 8) |
-| The bridge or agents don't start while the real AntiGem is also running | Both apps use the same local ports | Section 6 |
+| Same commands try to reach `ai.antigem` (logcat) after a **Full environment** install | The hosted rootfs's scripts still name PRIYO CODEX | `pkg reinstall termux-tools` (section 8) |
+| The bridge or agents don't start while the real PRIYO CODEX is also running | Both apps use the same local ports | Section 6 |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` or `INSTALL_FAILED_SHARED_USER_INCOMPATIBLE` | A build with the same package name but another signing key is already installed | Uninstall the old one first (this deletes its data) |

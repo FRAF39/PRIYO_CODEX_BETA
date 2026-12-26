@@ -561,7 +561,7 @@ private fun MembersControlSheet(chatId: String, vm: ChatViewModel?, onDismiss: (
 }
 
 /**
- * The polished group/team chat feed, live working indicator, @mention bar, and Claude/AntiGem-style rounded composer.
+ * The polished group/team chat feed, live working indicator, @mention bar, and Claude/PRIYO CODEX-style rounded composer.
  * Shared by [TeamChatMainScaffold], [TeamChatPage], and [TeamPage].
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -826,7 +826,7 @@ fun TeamChatContent(
             }
         }
 
-        // Unified rounded composer container matching AntiGem's ChatInputBar
+        // Unified rounded composer container matching PRIYO CODEX's ChatInputBar
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHigh,

@@ -1,9 +1,9 @@
-// Builds am.apk, the Java code of the Linux system's `am` command, from the termux-am submodule (termux/TermuxAm, left
-// unchanged; its own build.gradle, written for AGP 8, isn't used). The one difference from Termux's build is the
+// Builds am.apk, the Java code of the Linux system's `am` command, from the bundled termux-am source (upstream
+// TermuxAm files are left unchanged; its own build.gradle, written for AGP 8, isn't used). The one difference from Termux's build is the
 // package am sends intents as: ai.antigem. Android refuses com.termux for this app, which broke every Termux command
 // that talks to the app (termux-open, termux-wake-lock, termux-setup-storage, the Termux:API commands).
 // app/build.gradle.kts copies the result to assets/bin/am.apk; TermuxRelocation puts it in place of Termux's.
-// Updating to a new TermuxAm: move the submodule, then check its app/build.gradle for new dependencies or versions.
+// Updating TermuxAm: replace the bundled termux-am source, then check its app/build.gradle for new dependencies or versions.
 plugins {
     alias(libs.plugins.android.application)
 }
