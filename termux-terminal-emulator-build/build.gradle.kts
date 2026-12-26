@@ -16,13 +16,11 @@ android {
     defaultConfig {
         minSdk = 24
         ndk {
-            // The app's ABI filters select which of these go into each APK.
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
         externalNativeBuild {
             ndkBuild {
                 cFlags += listOf("-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector")
-                // ELF segment alignment is required separately from the APK's ZIP alignment.
                 arguments += "APP_LDFLAGS=-Wl,--gc-sections -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
             }
         }
@@ -39,4 +37,8 @@ android {
             path = terminalMakefile
         }
     }
+}
+
+dependencies {
+    implementation("androidx.annotation:annotation:1.9.0")
 }
