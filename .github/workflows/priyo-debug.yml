@@ -1,0 +1,30 @@
+name: PRIYO debug build (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Check required source submodules
+        run: |
+          test -f termux-am/build.gradle -o -f termux-am/build.gradle.kts || { echo "TermuxAm source is missing; restore the exact upstream submodule revision before building."; exit 1; }
+          test -f termux-terminal-emulator/terminal-emulator/build.gradle -o -f termux-terminal-emulator/terminal-emulator/build.gradle.kts || { echo "termux-app source is missing; restore the exact upstream submodule revision before building."; exit 1; }
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: agy_ide_bridge/go.mod
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: priyo-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
