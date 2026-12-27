@@ -28,7 +28,31 @@ jobs:
 
       # The Gradle wrappers build am.apk and the 16 KB-aligned terminal JNI library from these pinned sources.
       - name: Fetch Termux build submodules
-        run: git submodule update --init --depth 1 termux-am termux-terminal-emulator
+        run: |
+          set -e
+          python3 - <<'EOF'
+          import configparser, shutil, subprocess, os
+
+          targets = {
+              "termux-am": "https://github.com/termux/TermuxAm.git",
+              "termux-terminal-emulator": "https://github.com/termux/termux-app.git",
+          }
+
+          if os.path.exists(".gitmodules"):
+              cfg = configparser.ConfigParser()
+              cfg.read(".gitmodules")
+              for sec in cfg.sections():
+                  path = cfg[sec].get("path", "").strip()
+                  url = cfg[sec].get("url", "").strip()
+                  if path in targets and url:
+                      targets[path] = url
+
+          for path, url in targets.items():
+              if os.path.exists(f"{path}/.git"):
+                  continue
+              shutil.rmtree(path, ignore_errors=True)
+              subprocess.run(["git", "clone", "--depth", "1", url, path], check=True)
+          EOF
 
       - name: Test update feed publication
         run: python3 -m unittest discover -s scripts -p 'test_publish_updates.py'
