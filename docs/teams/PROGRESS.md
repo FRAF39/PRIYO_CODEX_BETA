@@ -71,7 +71,7 @@ first when picking the work up.
   start MainActivity, else the app talks to the old bridge ("unknown opencode endpoint").
 - DeepSeek Harness asks approval for MCP tools: `EngineSession.approveTeamTools()` answers team tool calls (dsh).
 - The local server cut a ~5 min HTTP call; long admin calls should poll in later tests.
-- Test data left on the phone (debug app): members Raj/Lin/Ola/Ava/Dee with 1 DM session each; `antigem_team` global
+- Test data left on the phone (debug app): members Raj/Lin/Ola/Ava/Dee with 1 DM session each; `pskcodx_team` global
   MCP entries in the debug app's Antigravity and dsh configs; `crew-s_…` agent in its OpenCode crew.json.
 
 ### Next
@@ -150,6 +150,10 @@ first when picking the work up.
   Activity tabs, unread rules, notification batching, office strip. Letters/mailbox scheduler starts here.
 
 ## Phase 2 · Teams & chats (started 2026-12-05)
+
+### 2026-12-22 · Member activity and session history
+
+Group, team and side chats use overlapping 60-line windows. The member activity row, work summaries under new replies and expandable history rows open a read-only sheet. It shows 24 steps per window and retains cursors for navigation. Older group replies keep their original digest. Native reads use temporary transcripts and bounded provider pages. Antigravity uses a bounded subscription snapshot and shows previews only. The normal chat selection and approval broker remain in control. Debug compilation and 61 Teams and drawer unit tests passed. Host SQLite covered 325 messages across 10 windows. Android instrumentation, phone review and memory profiling remain pending.
 
 ### Design notes (decided while building)
 - **Letters start here.** Group / team / side chat turns and side-chat answers go through `letters` (teams.db) and
@@ -408,7 +412,7 @@ first when picking the work up.
 ### Phase 6 leftovers
 - Not phone-tested: the Routines page and dialog by hand (made over adb), "Run a missed routine later" on, morning
   summary, low-power rules, Drop, 3 failures in a row.
-- PRIYO CODEX's service notification line "Teams: 2 working · 1 needs you" (02-runtime.md) not built: `AntiGemService.kt`
+- PRIYO CODEX's service notification line "Teams: 2 working · 1 needs you" (02-runtime.md) not built: `PskCodexService.kt`
   is being changed by another session.
 - Test data on the phone: routines "Quiet check" and "Core open questions" (paused), "Clock" and "Missed test" (done).
 
@@ -418,9 +422,9 @@ first when picking the work up.
 - Templates pre-fill each member with the user's new-chat agent and **the agent's default model** (what the user
   already uses), not "strongest / fastest" (user, 2026-12-05: who picks models? → the user, nothing silent). Startup
   (Chief of staff + 2 teams) left out.
-- Export file: front matter + readable body + one ```` ```json antigem-team ```` block (`TeamPlan`), not YAML data.
+- Export file: front matter + readable body + one ```` ```json pskcodx-team ```` block (`TeamPlan`), not YAML data.
 - Jarvis gets Teams tools; Jarvis' own "teams" are **kept** (removing a working feature is the user's call).
-- Website: one draft page `antigem_website/src/content/docs/05-power-features/17-teams.md` (`draft: true`; Teams is
+- Website: one draft page `pskcodx_website/src/content/docs/05-power-features/17-teams.md` (`draft: true`; Teams is
   not released yet).
 
 ### Built
@@ -449,7 +453,7 @@ first when picking the work up.
 - Template: New → From a template → chips Dev squad / Research desk / Review pair; members pre-set to the new-chat
   agent (Antigravity) and "Agent's default"; switched Ben and Vera to Claude Code → Create → team "Review pair" (lead
   Ben) with their faces; Ben answered in persona naming Vera.
-- Export: team ⋮ → Export team → dialog (Include memory and lessons off) → system picker → `Review-pair.antigem-team.md`
+- Export: team ⋮ → Export team → dialog (Include memory and lessons off) → system picker → `Review-pair.pskcodx-team.md`
   (front matter, body, data block, no memory).
 - Import: Teams ⋮ → Import a team → the file (from Download) → review with taken names as Ben2 / Vera2, agents kept →
   Create → "Review pair 2", access edit. Then deleted again (team, Ben2, Vera2, the files).
@@ -467,7 +471,7 @@ first when picking the work up.
 
 ## After Phase 7 (2026-12-05, user: "add those worth adding")
 - **PRIYO CODEX's own notification** gets "Teams: 2 working · 1 needs you" while members work or something waits on the
-  user (`TeamCore.statusLine`, observed in `AntiGemService.observeTeams`; only the text changes, only when it differs;
+  user (`TeamCore.statusLine`, observed in `PskCodexService.observeTeams`; only the text changes, only when it differs;
   nothing shown when Teams is idle).
 - **Member chats in the chat list** show the member's face and "Raj · <title>" (`TeamCore.memberOfListedChat`, an
   in-memory map refreshed with the hidden-chat gate; other chats unchanged). Fixes the Phase 1 leftover "drawer rows

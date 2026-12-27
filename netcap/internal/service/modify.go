@@ -19,11 +19,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/intercept"
-	"antigem/netcap/internal/redact"
-	"antigem/netcap/internal/rules"
-	"antigem/netcap/internal/view"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/intercept"
+	"pskcodx/netcap/internal/redact"
+	"pskcodx/netcap/internal/rules"
+	"pskcodx/netcap/internal/view"
 )
 
 const editMax = 8 << 20 // bodies up to this size can be changed by rules and breakpoints

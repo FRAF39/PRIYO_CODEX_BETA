@@ -89,10 +89,10 @@ The phone's key backup and `agapp.mjs` use the same `.agkey` file format, so one
 
 **Phone → PC:**
 
-1. On the phone: Mini Apps → key icon → **Back up now**. The file goes to `Download/PRIYO CODEX/antigem-key-<name>-<8 hex>.agkey` and the share sheet opens.
+1. On the phone: Mini Apps → key icon → **Back up now**. The file goes to `Download/PRIYO CODEX/pskcodx-key-<name>-<8 hex>.agkey` and the share sheet opens.
 2. Send it to the PC (USB, Drive, email to yourself).
-3. `node agapp.mjs info antigem-key-….agkey` and compare the fingerprint.
-4. Sign with `--key antigem-key-….agkey` and the backup's password.
+3. `node agapp.mjs info pskcodx-key-….agkey` and compare the fingerprint.
+4. Sign with `--key pskcodx-key-….agkey` and the backup's password.
 
 **PC → phone:**
 
@@ -106,7 +106,7 @@ Keep `.agkey` files out of git (add `*.agkey` to `.gitignore`). In CI, pass `AGA
 
 An agent on the PC can't run mini apps, but it can drive the phone through the **Mini App Developer MCP**: its tools write files into the phone's `~/mini-apps`, open the app, reload it, read the console, run JavaScript in the page, take screenshots, validate, sign and install. The development loop is in [getting-started.md](getting-started.md#the-dev-loop-with-the-mini-app-developer-mcp) and the tools in [developer-mcp.md](developer-mcp.md).
 
-**With PRIYO CODEX's Remote / Server mode.** When the agents run on your server or PC (**Settings → Servers & Connectivity**, **Server** or **SSH tunnel**), their own file tools write on that machine, not on the phone. Over the SSH connection PRIYO CODEX forwards the server's `127.0.0.1:8765` (`127.0.0.1:8767` in the `com.antigem` build) back to the phone's tool server, so the phone's MCP presets work for agents on the server too. Add the **Mini App Developer** preset in that agent's MCP settings and ask for the app as usual; every file it writes through the MCP lands on the phone, and you see the app hot-reload there.
+**With PRIYO CODEX's Remote / Server mode.** When the agents run on your server or PC (**Settings → Servers & Connectivity**, **Server** or **SSH tunnel**), their own file tools write on that machine, not on the phone. Over the SSH connection PRIYO CODEX forwards the server's `127.0.0.1:8765` (`127.0.0.1:8767` in the `com.pskcodx` build) back to the phone's tool server, so the phone's MCP presets work for agents on the server too. Add the **Mini App Developer** preset in that agent's MCP settings and ask for the app as usual; every file it writes through the MCP lands on the phone, and you see the app hot-reload there.
 
 **With another client on the PC** (an agent PRIYO CODEX didn't start): connect the phone over USB, run `adb forward tcp:8765 tcp:8765`, and add an HTTP MCP server with the same URL and `X-Device-Id` header that the Mini App Developer preset fills in ([developer-mcp.md](developer-mcp.md#adding-it); open the preset in any agent's MCP settings on the phone to see the exact values). PRIYO CODEX must be running on the phone.
 

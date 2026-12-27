@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// PRIYO CODEX's own dsh profile, $DSH_HOME/profiles/antigem (chats live outside profiles, in $DSH_HOME/sessions). A dsh
+// PRIYO CODEX's own dsh profile, $DSH_HOME/profiles/pskcodx (chats live outside profiles, in $DSH_HOME/sessions). A dsh
 // profile is a small npm project: package.json's dsh.profile.bundles lists the bundles whose patch layers compose dsh,
 // its dependencies are the plugins installed into it (with pnpm), cordis.patch.yml is the profile's own layer (dsh's
 // plugin manager writes plugin on/off states there). The bridge owns the first bundles of the list:
@@ -20,7 +20,7 @@ import (
 //
 // and leaves every other bundle (plugins) where it is, after them.
 
-const profileName = "antigem"
+const profileName = "pskcodx"
 
 const (
 	bundleBase = "@deepseek-ai/dsh-base"
@@ -29,7 +29,7 @@ const (
 )
 
 // webLinkPackage is the small plugin that opens a chat in the browser UI from the link the app opens.
-const webLinkPackage = "antigem-dsh-web"
+const webLinkPackage = "pskcodx-dsh-web"
 
 func (m *Manager) profileDir() string { return filepath.Join(m.dshHome(), "profiles", profileName) }
 
@@ -156,10 +156,10 @@ func writeIfChanged(path string, data []byte, perm os.FileMode) error {
 
 // --- the chat-link plugin ------------------------------------------------------------------------
 
-// The app opens dsh's browser UI with #antigem-session=<id> after the login link; this plugin's browser half opens that
+// The app opens dsh's browser UI with #pskcodx-session=<id> after the login link; this plugin's browser half opens that
 // chat (dsh's UI keeps the open chat in memory only, and has no address for it). Its node half does nothing.
 const webLinkManifest = `{
-  "name": "antigem-dsh-web",
+  "name": "pskcodx-dsh-web",
   "version": "1.0.0",
   "private": true,
   "description": "Written by PRIYO CODEX's bridge: opens the chat named in the link the app opens",
@@ -179,17 +179,17 @@ const webLinkManifest = `{
 `
 
 const webLinkServerJS = `// Written by PRIYO CODEX's bridge: the node half of the chat-link plugin (the browser half is client.js).
-export const name = "antigem-dsh-web";
+export const name = "pskcodx-dsh-web";
 export function apply() {}
 `
 
-const webLinkClientJS = `window.__ModuleLoader__.load({id:"antigem-dsh-web",factory:require=>{var module={exports:{}};var exports=module.exports;
-// Written by PRIYO CODEX's bridge: open the chat the link names (#antigem-session=<id>). The UI restores the chat it showed
+const webLinkClientJS = `window.__ModuleLoader__.load({id:"pskcodx-dsh-web",factory:require=>{var module={exports:{}};var exports=module.exports;
+// Written by PRIYO CODEX's bridge: open the chat the link names (#pskcodx-session=<id>). The UI restores the chat it showed
 // last (its saved selection) once its lists load: the selection is set to this chat first, so that restore opens it;
 // when the restore already ran, the chat is opened directly once the list knows it.
 const inject=["uiWorkspace","sessions"];
 function apply(ctx){
-  const m=/(?:^#|[#&])antigem-session=([^&]+)/.exec(location.hash||"");
+  const m=/(?:^#|[#&])pskcodx-session=([^&]+)/.exec(location.hash||"");
   if(!m)return;
   const id=decodeURIComponent(m[1]);
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
@@ -204,11 +204,11 @@ function apply(ctx){
     if(shown()===id)return finish();
     if(ws.mainReference===void 0)return; // the restore opens it
     finish();
-    try{ws.openSession(id)}catch(e){console.warn("antigem-dsh-web: could not open "+id,e)}
+    try{ws.openSession(id)}catch(e){console.warn("pskcodx-dsh-web: could not open "+id,e)}
   };
   try{stop=ctx.sessions.list.subscribe(check)}catch(e){}
   poll=setInterval(check,300);
-  quit=setTimeout(()=>{if(!done){finish();console.warn("antigem-dsh-web: chat "+id+" did not open")}},30000);
+  quit=setTimeout(()=>{if(!done){finish();console.warn("pskcodx-dsh-web: chat "+id+" did not open")}},30000);
   check();
 }
 exports.apply=apply;exports.inject=inject;return module.exports}});
@@ -216,7 +216,7 @@ exports.apply=apply;exports.inject=inject;return module.exports}});
 
 // webLinkRow is the patch row loading the chat-link plugin (with browser access on).
 func webLinkRow() string {
-	return "    - id: antigem-web-link\n      name: '" + webLinkPackage + "'\n"
+	return "    - id: pskcodx-web-link\n      name: '" + webLinkPackage + "'\n"
 }
 
 func isManagedBundle(name string) bool {

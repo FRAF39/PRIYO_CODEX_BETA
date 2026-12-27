@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/query"
-	"antigem/netcap/internal/redact"
-	"antigem/netcap/internal/view"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/query"
+	"pskcodx/netcap/internal/redact"
+	"pskcodx/netcap/internal/view"
 )
 
 type mirrorItem struct {

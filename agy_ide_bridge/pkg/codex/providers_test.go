@@ -143,7 +143,7 @@ func TestEffortsAndCatalogEntry(t *testing.T) {
 
 func TestOfficialClientHeaders(t *testing.T) {
 	m := testManager(t)
-	m.initInfo = json.RawMessage(`{"userAgent":"antigem/0.173.0 (Android 14; aarch64) xterm-256color (antigem; 1.0.0)"}`)
+	m.initInfo = json.RawMessage(`{"userAgent":"pskcodx/0.173.0 (Android 14; aarch64) xterm-256color (pskcodx; 1.0.0)"}`)
 	ua := m.officialUserAgent()
 	if ua != "codex_cli_rs/0.173.0 (Android 14; aarch64) xterm-256color" {
 		t.Fatalf("user agent %q", ua)

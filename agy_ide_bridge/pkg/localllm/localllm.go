@@ -126,7 +126,7 @@ func NewManager(homeDir string) *Manager {
 	return &Manager{HomeDir: homeDir, jobs: map[string]*job{}}
 }
 
-func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".antigem_bridge", "localllm") }
+func (m *Manager) dataDir() string { return filepath.Join(m.HomeDir, ".pskcodx_bridge", "localllm") }
 
 func (m *Manager) settingsPath() string { return filepath.Join(m.dataDir(), "settings.json") }
 
@@ -173,9 +173,15 @@ func (m *Manager) saveSettings(s settings) error {
 	return os.Rename(tmp, m.settingsPath())
 }
 
+// HuggingFaceOn shows the catalog (Hugging Face downloads). Off: nothing is shown from Hugging Face, custom URLs still work.
+const HuggingFaceOn = false
+
 // models is the catalog followed by the custom models (the caller holds mu).
 func (m *Manager) models(s settings) []Model {
-	out := append([]Model(nil), catalog...)
+	var out []Model
+	if HuggingFaceOn { // the catalog downloads from Hugging Face: hidden until that is in use
+		out = append(out, catalog...)
+	}
 	return append(out, s.Custom...)
 }
 

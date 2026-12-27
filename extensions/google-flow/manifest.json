@@ -9,7 +9,7 @@
     "debugger",
     "storage",
     "downloads",
-    "antigemFiles"
+    "pskcodxFiles"
   ],
   "background": {
     "service_worker": "service-worker.js",

@@ -1,5 +1,5 @@
 // Package nativehost is the Chrome Native Messaging host of the PRIYO CODEX browser extension
-// (`antigem-bridge --native-host`, registered as com.antigem.browser_bridge).
+// (`pskcodx-bridge --native-host`, registered as com.pskcodx.browser_bridge).
 //
 // Chrome starts it with the extension's origin as its argument and talks to it over stdin/stdout: every message is a
 // uint32 length (native byte order = little-endian on every supported platform) followed by that many bytes of JSON.
@@ -28,7 +28,7 @@ import (
 )
 
 // HostName is the native messaging host name the extension connects to.
-const HostName = "com.antigem.browser_bridge"
+const HostName = "com.pskcodx.browser_bridge"
 
 // Version of the host protocol (sent in host_status / host_hello).
 const Version = 1
@@ -133,7 +133,7 @@ func (c *chromeOut) sendJSON(v any) {
 
 // Options of one host run.
 type Options struct {
-	// Socket forces one socket path (--socket or ANTIGEM_BROWSER_SOCKET); empty = the per-user defaults.
+	// Socket forces one socket path (--socket or PSKCODEX_BROWSER_SOCKET); empty = the per-user defaults.
 	Socket string
 	// Origin Chrome passed (chrome-extension://<id>/).
 	Origin string
@@ -147,7 +147,7 @@ type Options struct {
 // ParseArgs reads the host's command line (after --native-host): Chrome adds the caller's origin (and on Windows
 // --parent-window=<id>); --socket <path> forces the socket.
 func ParseArgs(args []string) Options {
-	o := Options{Socket: os.Getenv("ANTIGEM_BROWSER_SOCKET")}
+	o := Options{Socket: os.Getenv("PSKCODEX_BROWSER_SOCKET")}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
@@ -173,7 +173,7 @@ func Run(o Options) int {
 		o.Out = os.Stdout
 	}
 	if o.Log == nil {
-		o.Log = log.New(os.Stderr, "[antigem-native-host] ", log.LstdFlags)
+		o.Log = log.New(os.Stderr, "[pskcodx-native-host] ", log.LstdFlags)
 	}
 	out := &chromeOut{w: o.Out}
 	paths := SocketPaths(o.Socket)

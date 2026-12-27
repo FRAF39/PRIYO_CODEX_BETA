@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/netsim"
-	"antigem/netcap/internal/rules"
-	"antigem/netcap/internal/service"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/netsim"
+	"pskcodx/netcap/internal/rules"
+	"pskcodx/netcap/internal/service"
 )
 
 func flagged(r service.UIRow, flag string) bool {

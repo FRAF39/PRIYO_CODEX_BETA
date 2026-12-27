@@ -191,6 +191,9 @@ The settings row badge displays `<N> skills · <M> plugins`. Tapping it opens th
   - Actions:
     - **Download & Install Local Tools**: Starts download and setup when not installed.
     - **Delete All & Factory Reset**: Opens warning confirmation dialog to wipe rootfs.
+- **Update Linux system** opens a confirmation for the built-in Termux environment. Choose **Update** to run `pkg upgrade` in a live terminal. Ubuntu chroot, remote server and connected PC sessions do not offer this action.
+- Tap **Minimize** (−) or press Back during the upgrade to keep working in PRIYO CODEX. Drag the floating terminal icon out of the way or tap it to reopen the same session. The icon disappears when the upgrade succeeds. An exclamation mark means the update failed. Tap the icon to inspect the output and retry.
+- PRIYO CODEX asks about Termux updates every 30 days while the app is in the foreground. A successful update restarts the timer. To postpone a reminder, choose **Skip update**, type `iknowtherisk` exactly and confirm. The reminder returns in 30 days. A failed update does not reset the timer.
 - **Terminal Customization**: Font size, cursor style, buffer size, and terminal theme palettes.
 
 ---
@@ -206,12 +209,12 @@ The settings row badge displays `<N> skills · <M> plugins`. Tapping it opens th
 - **Backup Linux Environment Card**:
   - Title: **Linux environment** (*"Installed packages, binaries and your home folder"*)
   - Description: *"A full, portable copy of the Linux system (/usr) and $HOME dotfiles. Sockets, caches and auth tokens are left out."*
-  - Saves to: `Download/Antigem/backups/bootrapz_<time>.zip`
+  - Saves to: `Download/PriyoCodex/backups/bootrapz_<time>.zip`
   - Button: **Back up environment**
 - **Backup Chats & Credentials Card**:
   - Title: **Chats & credentials** (*"Conversations, transcripts, skills and login"*)
   - Description: *"Archives your ~/.gemini folder: chat history databases, transcripts, summaries, custom skills and the auth token. Can be password-protected."*
-  - Saves to: `Download/Antigem/backups/agy_chats_backup_<time>.zip`
+  - Saves to: `Download/PriyoCodex/backups/agy_chats_backup_<time>.zip`
   - Note: *"Includes your login token. Don't share this file: anyone who has it can sign in as you."*
   - Button: **Back up chats**
   - Password Dialog: Titled **"Back up chats"** with input **"Encryption Password (Optional)"** (*"Optionally enter a password to encrypt your backup zip archive. Leave empty for an unencrypted standard zip."*) and warning note *"Don't share this file: anyone who has it can sign in as you."*.
@@ -457,7 +460,7 @@ Allows AI agents to interact with your phone's Android operating system (inspect
 Bridges Android hardware capabilities (battery level, camera, clipboard, notifications, vibrate, location) to command-line shell scripts.
 ### Modes (one at a time):
 1. **Built-in** (Default, *No app needed*): PRIYO CODEX handles clipboard, toast, torch, vibration, text to speech, battery, volume and notifications. Other commands (location, camera, sensors, SMS, …) say they need PRIYO CODEX's Termux:API app.
-2. **PRIYO CODEX's Termux:API app**: every `termux-*` command goes to the app (`ai.antigem.api`, built for PRIYO CODEX and sharing its Linux user). It can be chosen once the app is installed; if it is removed later, the commands say so until it is installed again or Built-in is chosen.
+2. **PRIYO CODEX's Termux:API app**: every `termux-*` command goes to the app (`ai.pskcodx.api`, built for PRIYO CODEX and sharing its Linux user). It can be chosen once the app is installed; if it is removed later, the commands say so until it is installed again or Built-in is chosen.
 ### Status:
 - **termux-api package**: the `termux-*` commands themselves. PRIYO CODEX installs it during setup (or on the next start of an older install); **Install** runs `pkg install termux-api` when it is missing.
 - **PRIYO CODEX's Termux:API app**: installed or not; **Get the app** opens its releases page.

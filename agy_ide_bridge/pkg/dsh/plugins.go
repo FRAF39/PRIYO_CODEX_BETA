@@ -232,7 +232,7 @@ func requestID(given string) string {
 	}
 	b := make([]byte, 8)
 	_, _ = rand.Read(b)
-	return "antigem-" + hex.EncodeToString(b)
+	return "pskcodx-" + hex.EncodeToString(b)
 }
 
 // --- browser access ------------------------------------------------------------------------------
@@ -307,7 +307,7 @@ func webLink(login, session string) string {
 	if err != nil {
 		return login
 	}
-	u.Fragment = "antigem-session=" + session
+	u.Fragment = "pskcodx-session=" + session
 	return u.String()
 }
 

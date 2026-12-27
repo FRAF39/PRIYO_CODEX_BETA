@@ -33,7 +33,7 @@ The original `flow_mcp/` source remains as a compatibility reference and worker 
 - The WebView engine's CDP commands through `chrome.debugger`, including remote objects and file inputs. Unsupported engine commands reject instead of reporting success.
 - Permissions and host-pattern checks for page access; extension resource paths are confined to the extension directory.
 
-`chrome.antigem` contains explicit PRIYO CODEX additions for automation input locking, local files, downloads and extracting frames. These require the `antigemFiles` permission; ordinary Chrome extensions do not need them.
+`chrome.pskcodx` contains explicit PRIYO CODEX additions for automation input locking, local files, downloads and extracting frames. These require the `pskcodxFiles` permission; ordinary Chrome extensions do not need them.
 
 ## Limits and validation
 

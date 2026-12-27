@@ -43,7 +43,7 @@ test('Flow guard decodes Request bodies and blocks mismatched references before 
   assert.equal(sent.length,1);assert.deepEqual(Array.from(helper.capSent(2).problems),['dry-run']);
 });
 async function fixture(t, code = '') {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(),'antigem-extension-')); const dir = path.join(root,'example'); fs.mkdirSync(dir);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-extension-')); const dir = path.join(root,'example'); fs.mkdirSync(dir);
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify({manifest_version:3,name:'Fixture',version:'1',permissions:['storage','alarms','tabs'],background:{service_worker:'worker.js'},mcp_tools:[{name:'echo',inputSchema:{type:'object'}}]})); fs.writeFileSync(path.join(dir,'worker.js'),code);
   const host = new ExtensionHost({ root, stateRoot:path.join(root,'state') }); const ext = await host.loadExtension(dir);
   t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});return {host,ext,root,dir};
@@ -78,12 +78,12 @@ test('match patterns use host boundaries and resource paths cannot escape',async
   const {root,dir}=await fixture(t);fs.writeFileSync(path.join(root,'secret'),'x');assert.throws(()=>safeFile(dir,'../secret'),/escapes/);
 });
 test('unmodified flow_mcp worker loads with its callback storage and lifecycle APIs',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'antigem-flow-smoke-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-flow-smoke-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
   host.browser.request = async (context, method) => { if (method === 'tabs.query' || method === 'windows.getAll') return []; return {}; };
   const ext=await host.loadExtension(path.resolve('flow_mcp'));await tick();assert.equal(ext.manifest.name,'DeepX - Antigravity Flow Bridge');assert.equal(ext.background.client.chrome.storage.onChanged.hasListeners(),true);
 });
 test('bundled Flow registers all tools including every Chrome MCP name',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'antigem-tool-sets-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-tool-sets-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
   host.browser.request=async(context,method)=>method==='tabs.query'?[]:{};
   await host.loadExtension(path.resolve('extensions/google-flow'));await tick();
   const tools=host.listTools();assert.equal(tools.filter(t=>t.name.startsWith('flow_')).length,42);assert.equal(new Set(tools.map(t=>t.name)).size,65);
@@ -114,6 +114,74 @@ test('separate MCP servers isolate lists and calls, including identical tool nam
   await host.unload('instagram');assert.equal((await rpc('instagram','tools/list')).status,404);assert.equal((await rpc(ext.id,'tools/list')).body.result.tools.length,1);
   await host.loadExtension(other);assert.equal((await rpc('instagram','tools/list')).body.result.tools.length,2);
 });
+test('a connected MCP client sees the updated schema after a worker replacement', async t => {
+  const { host, ext, dir } = await fixture(t);
+  host.options.deviceId = 'test-device';
+  host.options.hostPort = 0;
+  host.browser.poll = async () => {};
+  await host.startHttp();
+
+  const mcpUrl = host.baseUrl + '/mcp?extension=' + ext.id;
+  const headers = { 'X-Device-Id': 'test-device' };
+  const rpc = async (method, params) => {
+    const response = await fetch(mcpUrl, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+    });
+    assert.equal(response.status, 200);
+    return response.json();
+  };
+  const manifestPath = path.join(dir, 'manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const useMinimumLength = minLength => {
+    manifest.mcp_tools[0].inputSchema.properties = { query: { type: 'string', minLength } };
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest));
+  };
+  useMinimumLength(8);
+  await host.reload(ext.id);
+
+  const initialized = await rpc('initialize', { protocolVersion: '2025-11-25' });
+  assert.equal(initialized.result.capabilities.tools.listChanged, true);
+  const getMinimumLength = async () => (await rpc('tools/list')).result.tools[0].inputSchema.properties.query.minLength;
+  assert.equal(await getMinimumLength(), 8);
+
+  const stream = await fetch(mcpUrl, {
+    headers: { ...headers, Accept: 'text/event-stream' },
+    signal: AbortSignal.timeout(5000)
+  });
+  assert.equal(stream.status, 200);
+  assert.match(stream.headers.get('content-type'), /^text\/event-stream/);
+  const reader = stream.body.getReader();
+  try {
+    manifest.version = '2';
+    useMinimumLength(6);
+    // The Android install path unloads the old worker and loads the replacement over HTTP.
+    const replaceWorker = async (action, body) => {
+      const response = await fetch(host.baseUrl + '/extension/' + action, {
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      assert.equal(response.status, 200);
+      await response.json();
+    };
+    await replaceWorker('unload', { id: ext.id });
+    await replaceWorker('load', { dir });
+
+    const decoder = new TextDecoder();
+    let events = '';
+    let event;
+    while (!event) {
+      const { value, done } = await reader.read();
+      assert.equal(done, false);
+      events += decoder.decode(value, { stream: true });
+      event = /^data: (.+)\n\n/m.exec(events);
+    }
+    assert.deepEqual(JSON.parse(event[1]), { jsonrpc: '2.0', method: 'notifications/tools/list_changed' });
+    assert.equal(await getMinimumLength(), 6);
+  } finally {
+    await reader.cancel();
+  }
+});
 test('extension UI is unavailable while content events and resource files still work',async t=>{
   const {host,ext,dir}=await fixture(t);
   host.options.deviceId='test-device';host.options.hostPort=0;host.browser.poll=async()=>{};await host.startHttp();
@@ -130,7 +198,7 @@ test('extension UI is unavailable while content events and resource files still 
 });
 test('published documentation covers every public facade member and exact Flow schemas',()=>{
   const {chrome}=createChromeAPI({id:'doc-test',manifest:{},contextId:'doc-test',resourceBase:'http://localhost/',rpc:async()=>{}});
-  const docs=['chrome-api.md','antigem-api.md'].map(f=>fs.readFileSync('extension_docs/'+f,'utf8')).join('\n');
+  const docs=['chrome-api.md','pskcodx-api.md'].map(f=>fs.readFileSync('extension_docs/'+f,'utf8')).join('\n');
   const walk=(object,prefix)=>{for(const [name,value]of Object.entries(object)){
     if(name.startsWith('_')||name==='browserAction')continue;
     const full=prefix?prefix+'.'+name:name;
@@ -140,16 +208,16 @@ test('published documentation covers every public facade member and exact Flow s
   assert.deepEqual(JSON.parse(fs.readFileSync('extension_docs/flow-tools.json','utf8')),JSON.parse(fs.readFileSync('extensions/google-flow/manifest.json','utf8')).mcp_tools);
 });
 test('documented example handles an actual MCP call and persists state through reload',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'antigem-doc-example-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-doc-example-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
   const ext=await host.loadExtension(path.resolve('extension_docs/examples/hello-mcp'));
   assert.deepEqual(await host.callTool('hello',{name:'Ada'},ext.id),{greeting:'Hello Ada',count:1});await host.reload(ext.id);
   assert.equal((await host.callTool('hello',{name:'Lin'},ext.id)).count,2);
 });
 test('native file inventory and copy are available to worker APIs with permission checks',async t=>{
-  const {host,ext}=await fixture(t);const dir=fs.mkdtempSync(path.join(os.homedir(),'.antigem-api-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const {host,ext}=await fixture(t);const dir=fs.mkdtempSync(path.join(os.homedir(),'.pskcodx-api-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   fs.writeFileSync(path.join(dir,'source.txt'),'hello');
-  await assert.rejects(ext.background.client.chrome.antigem.listFiles({path:dir}),/antigemFiles/);
-  ext.manifest.permissions.push('antigemFiles');const api=ext.background.client.chrome.antigem;
+  await assert.rejects(ext.background.client.chrome.pskcodx.listFiles({path:dir}),/pskcodxFiles/);
+  ext.manifest.permissions.push('pskcodxFiles');const api=ext.background.client.chrome.pskcodx;
   assert.equal((await api.listFiles({path:dir}))[0].name,'source.txt');await api.copyFile({from:path.join(dir,'source.txt'),to:path.join(dir,'copy','target.txt')});assert.equal(await api.readFile({path:path.join(dir,'copy','target.txt')}),'hello');
 });
 test('Flow warm settings skip project lookup and settings traversal',async()=>{
@@ -163,7 +231,7 @@ test('Flow warm settings skip project lookup and settings traversal',async()=>{
   assert.equal(evaluations,10);assert.equal(insertions,10);assert.equal(armed,10);
 });
 test('ported analyzer runs through the real worker with multilingual scenes and entity cards',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'antigem-analyze-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-analyze-'));const host=new ExtensionHost({stateRoot:root});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
   await host.loadExtension(path.resolve('extensions/google-flow'));
   const analysis=await host.callTool('deepx_analyze_and_breakdown_script',{raw_input:'Scene 1: A Tesla Roadster drives through a neon city.\n\nScene 2: The Tesla Roadster parks beside a lake.',style_preset:'cinematic'},'google-flow');
   assert.equal(analysis.success,true);assert.equal(analysis.totalScenes,2);assert.ok(analysis.entities.some(e=>e.type==='vehicle'&&e.referencePrompt));assert.ok(analysis.storyboard.every(s=>s.prompt&&s.rawConcept));
@@ -179,7 +247,7 @@ test('Flow upload supports memory files, detached inputs, trusted chooser CDP an
     const document={querySelector:()=>add,querySelectorAll(selector){if(selector==='input[type=file]')return created?[input]:[];return opened?[upload]:[];}};
     const context={HTMLInputElement:Input,RPC:{},setTimeout,crypto,Date,document,window:{},visualViewport:{width:100,height:100,offsetLeft:0,offsetTop:0},Event:class{constructor(type){this.type=type;}},atob,File:class{constructor(bytes,name,options){this.name=name;this.type=options.type;}},DataTransfer:class{constructor(){if(fallback)throw new Error('Unavailable');this.files=[];this.items={add:file=>this.files.push(file)};}}};
     vm.runInNewContext(fs.readFileSync('extensions/google-flow/flow-client.js','utf8').replace(/^import .*\n/,'').replaceAll('export ','')+'\nglobalThis.FlowClient=FlowClient;',context);
-    const chrome={antigem:{stat:async()=>({path:'/fixture/asset.png',size:3,modified:1}),readFile:async()=>{reads++;return btoa('png');},automation:async p=>{assert.equal(mode,'trusted');assert.ok(p.tap.fx>0&&p.tap.fx<1);for(const fn of listeners)fn({tabId:1},'Page.fileChooserOpened',{backendNodeId:1234});}},debugger:{onEvent:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)},sendCommand:async(target,method,params)=>{if(method==='Runtime.evaluate')return {result:{objectId:'input'}};if(method==='DOM.setFileInputFiles'){if(mode==='trusted')assert.equal(params.backendNodeId,1234);cdpBound++;uploaded++;}return {};}}};
+    const chrome={pskcodx:{stat:async()=>({path:'/fixture/asset.png',size:3,modified:1}),readFile:async()=>{reads++;return btoa('png');},automation:async p=>{assert.equal(mode,'trusted');assert.ok(p.tap.fx>0&&p.tap.fx<1);for(const fn of listeners)fn({tabId:1},'Page.fileChooserOpened',{backendNodeId:1234});}},debugger:{onEvent:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)},sendCommand:async(target,method,params)=>{if(method==='Runtime.evaluate')return {result:{objectId:'input'}};if(method==='DOM.setFileInputFiles'){if(mode==='trusted')assert.equal(params.backendNodeId,1234);cdpBound++;uploaded++;}return {};}}};
     const client=new context.FlowClient(chrome);client.evaluate=async(tab,fn,args)=>vm.runInNewContext('('+fn.toString()+')',context)(...args);client.js=async(tab,source)=>source==='s.capMark().n'?0:source.startsWith('s.uploadsAfter')?{ids:uploaded?['uploaded-media-id']:[]}:{};client.media=async()=>({mediaId:'uploaded-media-id'});
     assert.equal(await client.resolveReference(1,'~/asset.png'),'uploaded-media-id');assert.equal(uploaded,1);assert.equal(reads,1);assert.equal(cdpBound,fallback||mode==='trusted'?1:0);assert.equal(Input.prototype.click,originalClick);assert.equal(listeners.size,0);
     assert.equal(await client.resolveReference(1,'~/asset.png'),'uploaded-media-id');assert.equal(uploaded,1);assert.equal(reads,1);
@@ -200,7 +268,7 @@ test('developer logs survive reload and failed starts, enforce bounds and requir
   assert.ok((await get(ext.id)).value.logs.some(e=>e.level==='error'&&e.message.includes('bad developer update')));
 });
 test('skills folder adds get_skills, get_skill and get_skill_file, even without a worker or mcp_tools',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'antigem-skills-'));const dir=path.join(root,'yt');fs.mkdirSync(path.join(dir,'skills','youtube_upload','more'),{recursive:true});
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-skills-'));const dir=path.join(root,'yt');fs.mkdirSync(path.join(dir,'skills','youtube_upload','more'),{recursive:true});
   fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify({manifest_version:3,id:'yt',name:'YouTube'}));
   fs.writeFileSync(path.join(dir,'skills','youtube_upload.md'),'# Upload a video\n\nUploads a video to YouTube Studio.\n\nSee youtube_upload/thumbnails.md.');
   fs.writeFileSync(path.join(dir,'skills','search.md'),'---\nname: Search\ndescription: "Find videos"\n---\nBody');
@@ -227,17 +295,17 @@ test('a tool the extension declares wins over the built-in skill tool of the sam
   assert.equal(await host.callTool('get_skill',{name:'a'},ext.id),'own');
   assert.equal(host.listTools(ext.id).filter(x=>x.name==='get_skill').length,1);
 });
-test('chrome.antigem.uploadFiles needs antigemFiles, checks paths and asks the app to answer the file chooser',async t=>{
-  const root=fs.mkdtempSync(path.join(os.tmpdir(),'antigem-upload-'));const make=(id,permissions)=>{const dir=path.join(root,id);fs.mkdirSync(dir);
+test('chrome.pskcodx.uploadFiles needs pskcodxFiles, checks paths and asks the app to answer the file chooser',async t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'pskcodx-upload-'));const make=(id,permissions)=>{const dir=path.join(root,id);fs.mkdirSync(dir);
     fs.writeFileSync(path.join(dir,'manifest.json'),JSON.stringify({manifest_version:3,id,name:id,permissions,host_permissions:['https://*/*'],background:{service_worker:'w.js'},mcp_tools:[{name:'x'}]}));fs.writeFileSync(path.join(dir,'w.js'),'');return dir;};
   const host=new ExtensionHost({root,stateRoot:path.join(root,'state')});t.after(async()=>{await host.close();fs.rmSync(root,{recursive:true,force:true});});
   const calls=[];host.browser.tab=async id=>({id});host.browser.checkAccess=async()=>{};host.browser.native=id=>'native-'+id;host.browser.bridge=async(endpoint,body)=>{calls.push([endpoint,body]);return {success:true,method:'chooser',given:body.file_paths.length};};
-  const allowed=await host.loadExtension(make('poster',['antigemFiles']));const denied=await host.loadExtension(make('plain',[]));
+  const allowed=await host.loadExtension(make('poster',['pskcodxFiles']));const denied=await host.loadExtension(make('plain',[]));
   const home=path.resolve(process.env.HOME);
-  const result=await host.nativeRequest(allowed.background,'antigem.uploadFiles',{tabId:3,files:['~/photo.png'],selector:'input[type=file]',point:{fx:0.5,fy:0.4},timeoutMs:5000});
+  const result=await host.nativeRequest(allowed.background,'pskcodx.uploadFiles',{tabId:3,files:['~/photo.png'],selector:'input[type=file]',point:{fx:0.5,fy:0.4},timeoutMs:5000});
   assert.equal(result.method,'chooser');
   assert.deepEqual(calls[0],['upload',{tab_id:'native-3',file_paths:[path.join(home,'photo.png')],selector:'input[type=file]',fx:0.5,fy:0.4,method:undefined,timeout_ms:5000}]);
-  await assert.rejects(host.nativeRequest(denied.background,'antigem.uploadFiles',{tabId:3,files:['~/photo.png']}),/antigemFiles/);
-  await assert.rejects(host.nativeRequest(allowed.background,'antigem.uploadFiles',{tabId:3,files:['/etc/passwd']}),/inside the app home/);
-  await assert.rejects(host.nativeRequest(allowed.background,'antigem.uploadFiles',{tabId:3,files:[]}),/files is required/);
+  await assert.rejects(host.nativeRequest(denied.background,'pskcodx.uploadFiles',{tabId:3,files:['~/photo.png']}),/pskcodxFiles/);
+  await assert.rejects(host.nativeRequest(allowed.background,'pskcodx.uploadFiles',{tabId:3,files:['/etc/passwd']}),/inside the app home/);
+  await assert.rejects(host.nativeRequest(allowed.background,'pskcodx.uploadFiles',{tabId:3,files:[]}),/files is required/);
 });

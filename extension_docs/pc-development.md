@@ -2,13 +2,13 @@
 
 This SDK folder is everything needed to write PRIYO CODEX plugins anywhere: the plugin contract, every supported Chrome and PRIYO CODEX API, skills, icons, repository hosting and a working example. You don't need the app's source code.
 
-In the app, **Settings → Custom PRIYO CODEX Plugins → Repositories → Plugin SDK for PC** (ZIP icon) saves this folder as `Downloads/PRIYO CODEX/antigem-plugin-sdk.zip`. Copy it to your PC and unzip it.
+In the app, **Settings → Custom PRIYO CODEX Plugins → Repositories → Plugin SDK for PC** (ZIP icon) saves this folder as `Downloads/PRIYO CODEX/pskcodx-plugin-sdk.zip`. Copy it to your PC and unzip it.
 
 ## Start here
 
 1. Read [README.md](README.md), then [lifecycle.md](lifecycle.md) for the manifest and package rules.
 2. Copy `examples/hello-mcp/` into a new folder as your starting point.
-3. Use [chrome-api.md](chrome-api.md) and [antigem-api.md](antigem-api.md) for the APIs a worker may call; anything not listed there is unsupported.
+3. Use [chrome-api.md](chrome-api.md) and [pskcodx-api.md](pskcodx-api.md) for the APIs a worker may call; anything not listed there is unsupported.
 4. Add skills (`skills/<name>.md`) as described in [skills.md](skills.md), an `icon`, and a `version`.
 
 ## Using a coding model on the PC

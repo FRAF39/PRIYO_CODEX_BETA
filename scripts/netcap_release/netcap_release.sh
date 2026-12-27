@@ -2,7 +2,7 @@
 # The Network Interceptor engine (netcap/) that release APKs download on first use, one file per APK CPU:
 #   https://github.com/<repo>/releases/download/netcap-v<version>/netcap-<version>-android-<arm64|amd64>.xz
 # <version> is "version" in netcap/release.json: bump it when netcap changes. Each APK pins that version and the
-# SHA-256 of its file (app/build.gradle.kts → BuildConfig.NETCAP_*; NetcapManager refuses anything else).
+# SHA-256 of both the archive and the executable (app/build.gradle.kts → BuildConfig.NETCAP_*).
 #
 #   bash scripts/netcap_release/netcap_release.sh ci           the release workflow: publishes netcap-v<version> when
 #                                                               it doesn't exist yet (built here), else downloads it and
@@ -24,7 +24,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 PIN="$ROOT/netcap/release.json"
 OUT="$HERE/out"
-REPO="${NETCAP_REPO:-antigem/antigem}"
+REPO="${NETCAP_REPO:-FRAF39/PRIYO_CODEX_BETA}"
 ARCHES=(arm64 amd64)
 
 VERSION="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$PIN")"
@@ -57,7 +57,7 @@ build_one() { # <arch> <output .xz>
   [[ "$arch" == "amd64" ]] && env=(GOOS=android GOARCH=amd64 CGO_ENABLED=1 CC="$(find_clang)")
   echo "building netcap $VERSION for android/$arch ($(go env GOVERSION))"
   (cd "$ROOT/netcap" && env "${env[@]}" go build -trimpath -buildvcs=false \
-    -ldflags="-s -w -X antigem/netcap/cli.Version=$VERSION" -o "$raw" ./cmd/netcap)
+    -ldflags="-s -w -X pskcodx/netcap/cli.Version=$VERSION" -o "$raw" ./cmd/netcap)
   xz -6 -T1 -c "$raw" > "$out"
   rm -f "$raw"
 }
@@ -81,13 +81,17 @@ sha() { sha256sum "$1" | cut -d' ' -f1; }
 
 write_pin() { # hashes of the files in out/ → netcap/release.json
   python3 - "$PIN" "$OUT" "$VERSION" <<'PY'
-import hashlib, json, os, sys
+import hashlib, json, lzma, os, sys
 pin, out, version = sys.argv[1:4]
 data = json.load(open(pin))
 data["assets"] = {}
 for arch in ("arm64", "amd64"):
     blob = open(os.path.join(out, f"netcap-{version}-android-{arch}.xz"), "rb").read()
-    data["assets"][arch] = {"sha256": hashlib.sha256(blob).hexdigest(), "size": len(blob)}
+    data["assets"][arch] = {
+        "sha256": hashlib.sha256(blob).hexdigest(),
+        "binarySha256": hashlib.sha256(lzma.decompress(blob)).hexdigest(),
+        "size": len(blob),
+    }
     print(f"  pinned {arch}: {len(blob)} bytes, sha256 {data['assets'][arch]['sha256']}")
 with open(pin, "w") as f:
     json.dump(data, f, indent=2)

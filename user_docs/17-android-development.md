@@ -1,6 +1,9 @@
 # 17 — Building Android Apps on the Phone
 
-PRIYO CODEX can build real Android apps **on the phone itself**: Kotlin or Java apps with **Jetpack Compose**, **Flutter** apps and **React Native** apps. Gradle, the Android SDK, Flutter and Node.js run in an **Ubuntu container** (proot-distro) inside the terminal, the same container REA uses, so parts both need (Java 21, Node.js) are installed only once.
+PRIYO CODEX can build real Android apps **on the phone itself**: Kotlin or Java apps with **Jetpack Compose**, **Flutter** apps and **React Native** apps. In the default Termux environment, Gradle, the Android SDK, Flutter and Node.js run in an **Ubuntu container** (proot-distro) shared with REA. If the phone is rooted and PRIYO CODEX is configured to use the [Ubuntu chroot](../docs/chroot.md), the tools install into the chroot itself.
+
+> [!NOTE]
+> The Dart executable bundled with Flutter targets Linux ARM64 and requires glibc. A plain Termux shell uses Android's bionic, so run Flutter through `adev` to use the Ubuntu environment.
 
 It is not tied to one agent: Antigravity, Claude Code and OpenCode all build apps the same way, with the `adev` command in the terminal. Nothing needs to be added to an agent's MCP settings.
 
@@ -22,7 +25,7 @@ It is not tied to one agent: Antigravity, Claude Code and OpenCode all build app
 
 | Step | What it does |
 | :--- | :--- |
-| **1. Setup files** | Downloads the setup script and the `adev` commands. They are **not part of the app**; they come from the PRIYO CODEX plugins repository (`Santoshkurmi/antigem_plugins`, folder `android-dev`). **Change** picks another repository or branch (for testing). |
+| **1. Setup files** | Downloads the setup script and the `adev` commands. They are **not part of the app**; they come from the PRIYO CODEX plugins repository (`FRAF39/PRIYO_CODEX_BETA`, folder `android-dev`). **Change** picks another repository or branch (for testing). |
 | **2. Install** | *What will you build?*: Kotlin / Java, Flutter, React Native. Everything the choice needs is installed one part after another, with a live log and **Stop**. *Extras*: adb and CMake / Ninja. *All parts* installs, repairs or updates a single part. |
 | **3. Build a test app** | Creates and builds a hello world per framework; **Install** opens Android's installer for its APK. |
 | **4. Use it** | The terminal commands and example prompts for agents. |
@@ -37,7 +40,7 @@ The screen stays on while something installs or builds. Stopping half way is saf
 
 | Part | What | Size |
 | :--- | :--- | :--- |
-| Ubuntu container | proot-distro and Ubuntu 24.04 (shared with REA) | ≈150 MB |
+| Ubuntu environment | Ubuntu 24.04 under proot-distro (shared with REA), or the existing Ubuntu chroot | ≈150 MB for proot |
 | Base tools | curl, git, zip, unzip, xz, Python | ≈60 MB |
 | Java 21 | OpenJDK 21 headless (shared with REA) | ≈290 MB |
 | Android SDK | command-line tools, Android 16 platform, build-tools, Termux's arm64 `aapt2` | ≈500 MB |
@@ -69,9 +72,9 @@ adev ./gradlew assembleDebug                     # Flutter: adev flutter build a
 termux-open app/build/outputs/apk/debug/app-debug.apk   # opens the installer
 ```
 
-- **`adev <command>`** runs the command inside the Ubuntu container, in the current folder, with Java, the SDK, Gradle, Flutter and Node.js ready. `adev` alone opens a shell there.
+- **`adev <command>`** runs the command in the current folder with Java, the SDK, Gradle, Flutter and Node.js ready. From Termux, `adev` runs it inside the Ubuntu proot container. If PRIYO CODEX uses the Ubuntu chroot, run `adev` in the chroot terminal.
 - **`adev-new compose|flutter|rn <folder>`** creates a working hello-world project (`--package com.example.app`, `--name`).
-- Keep projects in the **Termux home** (`~/…`), not on shared storage: Gradle and npm need a real Linux file system, and the container sees only the home.
+- Keep projects in the active terminal's home folder (`~/…`). Gradle and npm need a Linux file system, and the proot container can see projects in the Termux home.
 
 Builds are slower than on a PC: the first build of a project takes several minutes, later ones about 1–3 minutes.
 
@@ -81,7 +84,7 @@ Builds are slower than on a PC: the first build of a project takes several minut
 
 ## 🎓 4. The Android Development skill (recommended)
 
-A skills-only plugin that teaches agents to check what is installed, install what is missing (asking you first), create projects, build, install the APK and fix the usual errors. Install it with **Install skill** on the page, or from **Settings → Custom PRIYO CODEX Plugins → Repositories → `Santoshkurmi/antigem_plugins`** → *Android Development*. Then use `/plu:` in chat to give it to an agent.
+A skills-only plugin that teaches agents to check what is installed, install what is missing (asking you first), create projects, build, install the APK and fix the usual errors. Install it with **Install skill** on the page, or from **Settings → Custom PRIYO CODEX Plugins → Repositories → `FRAF39/PRIYO_CODEX_BETA`** → *Android Development*. Then use `/plu:` in chat to give it to an agent.
 
 ---
 
@@ -108,6 +111,7 @@ A skills-only plugin that teaches agents to check what is installed, install wha
 | `Server returned HTTP response code: 504` while downloading Gradle | GitHub, which hosts Gradle's downloads, is having trouble. Build again later; agents can also run `android-setup.sh gradle-dist` (retries; optional mirror, checked against Gradle's official checksum). |
 | A library *requires … compileSdk NN* | Raise `compileSdk` in `app/build.gradle.kts`; Gradle downloads the platform. |
 | Build *Killed* / *daemon disappeared* | Android ran out of memory: close other apps and keep PRIYO CODEX open. |
+| `flutter` or `dart` is missing or fails to start in a plain Termux shell | Install Flutter from **Settings → Android Development**, then run `adev flutter --version` from the PRIYO CODEX terminal. Use `adev flutter build apk --debug` to build from your project folder. |
 | Flutter **release** build cannot find `gen_snapshot` | Install *Flutter release builds* (part of Flutter on the page). |
 | Apps with **C/C++ code** (React Native, CMake) fail at CMake / NDK | Install *C/C++ (NDK)*. |
 | React Native app says *Unable to load script* | It is a debug build: start Metro (`adev npx react-native start` in the project folder) or build a release APK. |

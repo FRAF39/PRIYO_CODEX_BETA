@@ -25,13 +25,13 @@ Send JSON-RPC2 POST requests with Content-Type application/json and X-Device-Id.
 
 | Method | Parameters → result |
 | --- | --- |
-| `initialize` | `{protocolVersion?,clientInfo?,capabilities?}` → protocolVersion, `capabilities:{tools:{}}`, serverInfo `{name:extensionID,version:manifestVersion}`. |
+| `initialize` | `{protocolVersion?,clientInfo?,capabilities?}` → protocolVersion, `capabilities:{tools:{listChanged:true}}` when the client accepts `text/event-stream`, serverInfo `{name:extensionID,version:manifestVersion}`. |
 | `ping` | → `{}`. |
 | `tools/list` | → `{tools:[{name,description,inputSchema}]}` for selected enabled extension only. No pagination. |
 | `tools/call` | `{name,arguments?:object}` → MCP content result. |
 | Notifications (no id) | Accepted with HTTP202 and no response body. No cancellation subscription is implemented; long workflows expose their own cancel tool. |
 
-This is stateless request/response HTTP. GET returns405; there is no SSE stream, session ID requirement, subscriptions, automatic tools/list_changed notification, resources or prompts API. Refresh tools after an extension update. Settings-triggered management changes request a refresh of the app's connected model MCP servers.
+POST replies are JSON and require no session ID. Clients can send GET to the same extension URL with `Accept: text/event-stream` and the same device header to listen for `notifications/tools/list_changed`. The stream stays open across worker replacement, and the notification tells the client to call `tools/list` again after the replacement is loaded. Clients without a notification stream need to refresh their tools after updating. Settings-triggered management changes also request a refresh for connected Antigravity MCP servers.
 
 Unauthorized calls return401. Missing/empty extension query returns400; disabled/unloaded/unknown IDs return404. Calls for another extension's tool return a scoped tool error. JSON-RPC unknown methods return-32601. Worker exceptions become `{isError:true,content:[{type:"text",text:...}]}`. A worker may return this same content structure itself; other JSON values are wrapped as text content. The host does not perform JSON-schema validation on tool arguments; validate in the worker.
 
@@ -72,7 +72,7 @@ Run repository tests from the project root:
 
 ```sh
 node --experimental-vm-modules --test app/src/test/browserextensions/*.test.mjs
-./gradlew :app:testDebugUnitTest --tests ai.antigem.ui.browser.WebViewExtensionArchiveTest --offline
+./gradlew :app:testDebugUnitTest --tests ai.pskcodx.ui.browser.WebViewExtensionArchiveTest --offline
 ```
 
 A minimal package load and MCP call test does not prove page automation. Test against the device's actual WebView, verify returned network/media IDs, and use guarded dry runs when the extension implements them.

@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"antigem/netcap/internal/intercept"
-	"antigem/netcap/internal/sniff"
+	"pskcodx/netcap/internal/intercept"
+	"pskcodx/netcap/internal/sniff"
 )
 
 // Server listens on Addr.
@@ -112,7 +112,7 @@ func (s *Server) handle(ctx context.Context, c net.Conn) {
 func (s *Server) local(c net.Conn, req *http.Request) {
 	defer c.Close()
 	if strings.HasPrefix(req.URL.Path, "/ca") && len(s.CertPEM) > 0 {
-		fmt.Fprintf(c, "HTTP/1.1 200 OK\r\nContent-Type: application/x-x509-ca-cert\r\nContent-Disposition: attachment; filename=\"antigem-netcap-ca.crt\"\r\nContent-Length: %d\r\nConnection: close\r\n\r\n", len(s.CertPEM))
+		fmt.Fprintf(c, "HTTP/1.1 200 OK\r\nContent-Type: application/x-x509-ca-cert\r\nContent-Disposition: attachment; filename=\"pskcodx-netcap-ca.crt\"\r\nContent-Length: %d\r\nConnection: close\r\n\r\n", len(s.CertPEM))
 		c.Write(s.CertPEM)
 		return
 	}

@@ -1,19 +1,19 @@
 # Files
 
-`PRIYO CODEX.fs` reads and writes real files natively. Every app has a private `data/` folder it may always use. Folders
+`PriyoCodex.fs` reads and writes real files natively. Every app has a private `data/` folder it may always use. Folders
 outside it (shared storage like `/sdcard/Download`, the PRIYO CODEX home `~/`) are reachable only when the manifest
 declares them and the user grants them, or when the user picks a folder at runtime. Every path is checked natively,
 after symlinks are resolved, before anything is read or written. Files are served to `<img>`, `<video>` and `fetch`
-through `PRIYO CODEX.fs.url()`, with byte ranges and native thumbnails.
+through `PriyoCodex.fs.url()`, with byte ranges and native thumbnails.
 
 ## Paths
 
-Every `PRIYO CODEX.fs` method takes one of these forms. Anything else (for example a bare `notes.txt`) rejects with
+Every `PriyoCodex.fs` method takes one of these forms. Anything else (for example a bare `notes.txt`) rejects with
 `TypeError`.
 
 | Form | Means | Access |
 |---|---|---|
-| `data` or `data/…` | The app's private folder (`~/.antigem/mini-apps/<app id>/files/`) | Always read and write |
+| `data` or `data/…` | The app's private folder (`~/.pskcodx/mini-apps/<app id>/files/`) | Always read and write |
 | `app:<id>/…` | The `data/` folder of another app in the same `shared_id` group | Read and write, no prompt. See [shared data](shared-data.md) |
 | `~` or `~/…` | PRIYO CODEX's home folder | Only inside granted folders |
 | `/…` | An absolute path, e.g. `/sdcard/Download/x.pdf` | Only inside granted folders |
@@ -21,12 +21,12 @@ Every `PRIYO CODEX.fs` method takes one of these forms. Anything else (for examp
 Paths are made canonical before the check: `..` and every symlink are resolved to the real location. `/sdcard/…` is
 reported back as its real path, `/storage/emulated/0/…`.
 
-The same forms (`app:<id>/…` included) work for `PRIYO CODEX.ui.viewMedia` items and for notification images (`icon`,
+The same forms (`app:<id>/…` included) work for `PriyoCodex.ui.viewMedia` items and for notification images (`icon`,
 `smallIcon`, `image`), with the same checks.
 
 Never reachable, whatever is granted:
 
-- PRIYO CODEX's own folder `~/.antigem/` (settings, the browser profile, uploads, other apps' data; only the `data/`
+- PRIYO CODEX's own folder `~/.pskcodx/` (settings, the browser profile, uploads, other apps' data; only the `data/`
   folders of the app's shared group are reachable) and every app's code (`~/mini-apps/`),
 - hidden folders directly in home (`~/.ssh`, `~/.codex`, …), unless the manifest declares that folder or one inside
   it, for example `{ "path": "~/.gemini", "access": "read" }`, and the user grants it. "All files" and picked folders
@@ -60,8 +60,8 @@ manifest:
 | `write` | `write`, `writeJSON`, `mkdir`, `delete`, `move`, `stat`, `exists` (no reading) |
 | `readwrite` | Everything |
 
-A granted folder also covers everything below it. `PRIYO CODEX.permissions.request('storage')` asks for every declared
-folder that isn't granted yet; `PRIYO CODEX.permissions.query('storage:/sdcard/DCIM')` checks one. `query('storage')` is
+A granted folder also covers everything below it. `PriyoCodex.permissions.request('storage')` asks for every declared
+folder that isn't granted yet; `PriyoCodex.permissions.query('storage:/sdcard/DCIM')` checks one. `query('storage')` is
 `granted` only when every declared folder is granted, `prompt` while any is undecided, and `denied` otherwise.
 
 ## Reading and writing
@@ -74,21 +74,21 @@ folder that isn't granted yet; `PRIYO CODEX.permissions.query('storage:/sdcard/D
 | `writeJSON(path, value)` | `Promise<void>` | `JSON.stringify(value, null, 2)` |
 
 ```js
-await PRIYO CODEX.fs.write('data/notes.txt', 'Hello');
-await PRIYO CODEX.fs.write('data/log.txt', `${new Date().toISOString()} started\n`, { append: true });
-const text = await PRIYO CODEX.fs.read('data/notes.txt');
+await PriyoCodex.fs.write('data/notes.txt', 'Hello');
+await PriyoCodex.fs.write('data/log.txt', `${new Date().toISOString()} started\n`, { append: true });
+const text = await PriyoCodex.fs.read('data/notes.txt');
 
-await PRIYO CODEX.fs.writeJSON('data/state.json', { count: 3 });
-const state = await PRIYO CODEX.fs.readJSON('data/state.json').catch(() => ({ count: 0 }));
+await PriyoCodex.fs.writeJSON('data/state.json', { count: 3 });
+const state = await PriyoCodex.fs.readJSON('data/state.json').catch(() => ({ count: 0 }));
 
 // binary
 const blob = await (await fetch('https://example.com/a.png')).blob();
-await PRIYO CODEX.fs.write('data/images/a.png', blob);
-const b64 = await PRIYO CODEX.fs.read('data/images/a.png', { encoding: 'base64' });
+await PriyoCodex.fs.write('data/images/a.png', blob);
+const b64 = await PriyoCodex.fs.read('data/images/a.png', { encoding: 'base64' });
 ```
 
 Whole-file reads and writes travel through the bridge as text or base64. For big files (videos, large photos) use
-`PRIYO CODEX.fs.url()` to stream them instead of reading them into JavaScript.
+`PriyoCodex.fs.url()` to stream them instead of reading them into JavaScript.
 
 ## Folders and file info
 
@@ -109,11 +109,11 @@ passed straight back to other methods.
 with `NotAllowedError` rather than returning `false`.
 
 ```js
-const entries = await PRIYO CODEX.fs.list('/sdcard/Download');
+const entries = await PriyoCodex.fs.list('/sdcard/Download');
 for (const e of entries) console.log(e.type, e.name, e.size);
-await PRIYO CODEX.fs.mkdir('data/exports');
-await PRIYO CODEX.fs.move('data/draft.txt', 'data/exports/final.txt');
-await PRIYO CODEX.fs.delete('data/cache', { recursive: true });
+await PriyoCodex.fs.mkdir('data/exports');
+await PriyoCodex.fs.move('data/draft.txt', 'data/exports/final.txt');
+await PriyoCodex.fs.delete('data/cache', { recursive: true });
 ```
 
 Root folders can't be deleted or moved as a whole: the app's own `data` folder, a shared-group app's `data` folder, a
@@ -129,17 +129,17 @@ granted folder itself, home and `/sdcard` (`NotAllowedError`).
 - `delete(path, {recursive: true})` removes links inside the folder, never what they point to.
 - `move` across storages skips symlinks when it copies.
 
-## Showing files: PRIYO CODEX.fs.url()
+## Showing files: PriyoCodex.fs.url()
 
-`PRIYO CODEX.fs.url(path, {thumb?})` returns a same-origin URL (synchronously) that streams the file natively. Use it in
+`PriyoCodex.fs.url(path, {thumb?})` returns a same-origin URL (synchronously) that streams the file natively. Use it in
 `<img>`, `<video>`, `<audio>`, CSS, or `fetch()`.
 
 ```js
-img.src = PRIYO CODEX.fs.url('data/photo.jpg');
-video.src = PRIYO CODEX.fs.url('/sdcard/DCIM/Camera/clip.mp4');   // seeking works (Range requests)
-grid.append(...photos.map((p) => Object.assign(new Image(), { src: PRIYO CODEX.fs.url(p.path, { thumb: 320 }), loading: 'lazy' })));
+img.src = PriyoCodex.fs.url('data/photo.jpg');
+video.src = PriyoCodex.fs.url('/sdcard/DCIM/Camera/clip.mp4');   // seeking works (Range requests)
+grid.append(...photos.map((p) => Object.assign(new Image(), { src: PriyoCodex.fs.url(p.path, { thumb: 320 }), loading: 'lazy' })));
 
-const blob = await (await fetch(PRIYO CODEX.fs.url('data/report.pdf'))).blob();
+const blob = await (await fetch(PriyoCodex.fs.url('data/report.pdf'))).blob();
 ```
 
 | Option | Type | Default | Meaning |
@@ -157,15 +157,15 @@ const blob = await (await fetch(PRIYO CODEX.fs.url('data/report.pdf'))).blob();
 
 ## Picking files
 
-### PRIYO CODEX.fs.pick()
+### PriyoCodex.fs.pick()
 
 Opens Android's file picker. The chosen files are **copied** into `data/imports/` (the app never gets the original);
 a name that already exists gets ` (1)`, ` (2)`… added.
 
 ```js
-const files = await PRIYO CODEX.fs.pick({ accept: 'image/*', multiple: true });
+const files = await PriyoCodex.fs.pick({ accept: 'image/*', multiple: true });
 // [{name: 'IMG_1.jpg', path: 'data/imports/IMG_1.jpg', size: 204800, type: 'image/jpeg'}]
-for (const f of files) addPhoto(PRIYO CODEX.fs.url(f.path));
+for (const f of files) addPhoto(PriyoCodex.fs.url(f.path));
 ```
 
 | Option | Type | Default | Meaning |
@@ -189,15 +189,15 @@ console logs a warning.
 <input type="file" accept="image/*" capture>
 ```
 
-### PRIYO CODEX.fs.pickFolder()
+### PriyoCodex.fs.pickFolder()
 
 The user picks any folder in PRIYO CODEX's own file explorer (phone storage or the PRIYO CODEX home), and the app gets the
 manifest's `pick` access to it, kept until the app gives it back. The manifest must allow it with
 `"storage": {"pick": "read" | "write" | "readwrite"}` (`true` means `read`).
 
 ```js
-const picked = await PRIYO CODEX.fs.pickFolder();   // {path: '/storage/emulated/0/Music', access: 'read'} or null
-if (picked) render(await PRIYO CODEX.fs.list(picked.path));
+const picked = await PriyoCodex.fs.pickFolder();   // {path: '/storage/emulated/0/Music', access: 'read'} or null
+if (picked) render(await PriyoCodex.fs.list(picked.path));
 ```
 
 - Resolves `null` when the user cancels.
@@ -210,7 +210,7 @@ if (picked) render(await PRIYO CODEX.fs.list(picked.path));
   have nothing in common (`read` and `write`), the folder no longer counts. Removing `pick` from the manifest disables
   all picked folders.
 
-### PRIYO CODEX.fs.folders() and forgetFolder()
+### PriyoCodex.fs.folders() and forgetFolder()
 
 `folders()` lists every folder the app may use right now:
 
@@ -228,22 +228,22 @@ Manifest folders appear only when granted, with their real path (`/storage/emula
 all picked folders when called without a path. The user can also remove them in App info.
 
 ```js
-for (const f of await PRIYO CODEX.fs.folders()) {
-  if (f.source === 'picked') await PRIYO CODEX.fs.forgetFolder(f.path);
+for (const f of await PriyoCodex.fs.folders()) {
+  if (f.source === 'picked') await PriyoCodex.fs.forgetFolder(f.path);
 }
 ```
 
 ## Files sent by other apps
 
-When another mini app sends a file with `PRIYO CODEX.intent.send({path})`, the receiving app gets a **one-day read grant
+When another mini app sends a file with `PriyoCodex.intent.send({path})`, the receiving app gets a **one-day read grant
 for that one file**: `read`, `stat`, `exists` and `url` work on the exact `path` from the `intent` event, nothing else
 in its folder, and no writes. Copy it into `data/` if you want to keep it:
 
 ```js
-PRIYO CODEX.on('intent', async (it) => {
+PriyoCodex.on('intent', async (it) => {
   if (!it.path) return;
-  const blob = await (await fetch(PRIYO CODEX.fs.url(it.path))).blob();
-  await PRIYO CODEX.fs.write(`data/inbox/${it.path.split('/').pop()}`, blob);
+  const blob = await (await fetch(PriyoCodex.fs.url(it.path))).blob();
+  await PriyoCodex.fs.write(`data/inbox/${it.path.split('/').pop()}`, blob);
 });
 ```
 

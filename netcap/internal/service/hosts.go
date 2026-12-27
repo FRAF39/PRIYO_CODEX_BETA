@@ -15,9 +15,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/netsim"
-	"antigem/netcap/internal/resolve"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/netsim"
+	"pskcodx/netcap/internal/resolve"
 )
 
 // ---- hosts: the user's DNS override ----

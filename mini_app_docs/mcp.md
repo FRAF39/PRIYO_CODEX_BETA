@@ -1,7 +1,7 @@
-# MCP tools: PRIYO CODEX.mcp
+# MCP tools: PriyoCodex.mcp
 
 PRIYO CODEX has built-in MCP tool servers (notes, themes, the browser, the terminal, Android automation, …) that its AI
-agents use. A mini app can call the same tools with `PRIYO CODEX.mcp`, for example to read and create notes in PRIYO CODEX's
+agents use. A mini app can call the same tools with `PriyoCodex.mcp`, for example to read and create notes in PRIYO CODEX's
 Notes, or to switch the theme. Each server is its own permission, declared in the manifest and granted by the user.
 Calls run inside PRIYO CODEX (no network, no local port).
 
@@ -39,14 +39,14 @@ parts of your phone"). Ask only for what the app needs.
 
 | Method | Returns | Meaning |
 |---|---|---|
-| `PRIYO CODEX.mcp.list(server)` | `Promise<tool[]>` | The server's tools: `[{name, description, inputSchema, …}]` as in MCP `tools/list` |
-| `PRIYO CODEX.mcp.call(server, tool, args?)` | `Promise<result>` | Calls one tool with `args` (an object, default `{}`). Resolves with the MCP `tools/call` result, usually `{content: [{type: 'text', text}], isError?}` |
+| `PriyoCodex.mcp.list(server)` | `Promise<tool[]>` | The server's tools: `[{name, description, inputSchema, …}]` as in MCP `tools/list` |
+| `PriyoCodex.mcp.call(server, tool, args?)` | `Promise<result>` | Calls one tool with `args` (an object, default `{}`). Resolves with the MCP `tools/call` result, usually `{content: [{type: 'text', text}], isError?}` |
 
 ```js
-const tools = await PRIYO CODEX.mcp.list('notes_mcp');
+const tools = await PriyoCodex.mcp.list('notes_mcp');
 console.log(tools.map((t) => t.name));   // ['notes_list', 'notes_get', 'notes_create', …]
 
-const r = await PRIYO CODEX.mcp.call('notes_mcp', 'notes_create', { title: 'Groceries', items: ['Milk', 'Eggs'] });
+const r = await PriyoCodex.mcp.call('notes_mcp', 'notes_create', { title: 'Groceries', items: ['Milk', 'Eggs'] });
 const text = (r.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
 if (r.isError) throw new Error(text);
 ```
@@ -69,7 +69,7 @@ if (r.isError) throw new Error(text);
 Request the permission first, and handle a denial:
 
 ```js
-if (await PRIYO CODEX.permissions.request('mcp:notes_mcp') !== 'granted') {
-  PRIYO CODEX.ui.toast('Allow "PRIYO CODEX tools: notes_mcp" to sync with Notes');
+if (await PriyoCodex.permissions.request('mcp:notes_mcp') !== 'granted') {
+  PriyoCodex.ui.toast('Allow "PRIYO CODEX tools: notes_mcp" to sync with Notes');
 }
 ```

@@ -30,6 +30,7 @@ import (
 	"unicode/utf8"
 
 	"gemini-server/pkg/config"
+	"gemini-server/pkg/storage"
 	"gemini-server/pkg/hub"
 	"gemini-server/pkg/models"
 	"gemini-server/pkg/procgroup"
@@ -47,6 +48,8 @@ type Broadcaster interface {
 }
 
 type Handler struct {
+	storageOnce sync.Once
+	storageHost *storage.Host
 	Cfg        *config.Config
 	HubManager *hub.HubManager
 	Hub             Broadcaster
@@ -96,7 +99,7 @@ func (h *Handler) HealthHandler(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) ShutdownHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]interface{}{
 		"success": true,
-		"message": "PRIYO CODEX Go server is shutting down...",
+		"message": "priyoCodex Go server is shutting down...",
 	})
 
 	if h.OnShutdown != nil {
@@ -556,7 +559,7 @@ func (h *Handler) ExportConversationArchiveHandler(w http.ResponseWriter, r *htt
 
 	manifest := map[string]interface{}{
 		"version":         1,
-		"format":          "antigem_chat_archive",
+		"format":          "pskcodx_chat_archive",
 		"conversation_id": convID,
 		"title":           title,
 		"exported_at":     time.Now().UTC().Format(time.RFC3339),
@@ -570,7 +573,7 @@ func (h *Handler) ExportConversationArchiveHandler(w http.ResponseWriter, r *htt
 	if sanitizedTitle == "" {
 		sanitizedTitle = "conversation"
 	}
-	fileName := fmt.Sprintf("%s_%s.antigem", sanitizedTitle, time.Now().Format("20060102_150405"))
+	fileName := fmt.Sprintf("%s_%s.pskcodx", sanitizedTitle, time.Now().Format("20060102_150405"))
 
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=\"%s\"", fileName))
@@ -743,7 +746,7 @@ func (h *Handler) RestoreConversationHandler(w http.ResponseWriter, r *http.Requ
 
 	zipReader, err := zip.NewReader(readerAt, size)
 	if err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid zip/.antigem format: " + err.Error()})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid zip/.pskcodx format: " + err.Error()})
 		return
 	}
 	if len(zipReader.File) > maxRestoreEntries {
@@ -1024,7 +1027,7 @@ func (h *Handler) RestoreConversationHandler(w http.ResponseWriter, r *http.Requ
 		Title:        title,
 		CreatedAt:    nowFormatted,
 		LastActivity: nowFormatted,
-		StepsCount:   1,
+		StepsCount:   0, // Unknown until the hub opens the restored trajectory.
 		IsRunning:    false,
 	}
 
@@ -1040,7 +1043,7 @@ func (h *Handler) getSavedProjectsPath() string {
 	if err != nil {
 		home = h.Cfg.HomeDir
 	}
-	return filepath.Join(home, ".antigem", "projects.json")
+	return filepath.Join(home, ".pskcodx", "projects.json")
 }
 
 func (h *Handler) loadSavedProjects() []models.ProjectSummary {
@@ -1068,7 +1071,7 @@ func (h *Handler) ProjectsHandler(w http.ResponseWriter, r *http.Request) {
 	seenPaths := make(map[string]bool)
 	var projects []models.ProjectSummary
 
-	// 1. Saved projects from ~/.antigem/projects.json
+	// 1. Saved projects from ~/.pskcodx/projects.json
 	saved := h.loadSavedProjects()
 	for _, p := range saved {
 		clean := filepath.Clean(expandHome(p.Path))
@@ -1217,7 +1220,7 @@ func (h *Handler) CreateProjectHandler(w http.ResponseWriter, r *http.Request) {
 	switch req.Template {
 	case "python":
 		_ = os.WriteFile(filepath.Join(targetDir, "main.py"), []byte("def main():\n    print(\"Hello from Python IDE!\")\n\nif __name__ == '__main__':\n    main()\n"), 0644)
-		_ = os.WriteFile(filepath.Join(targetDir, "README.md"), []byte("# "+projectName+"\n\nPython project created in PRIYO CODEX IDE.\n"), 0644)
+		_ = os.WriteFile(filepath.Join(targetDir, "README.md"), []byte("# "+projectName+"\n\nPython project created in priyoCodex IDE.\n"), 0644)
 	case "node":
 		_ = os.WriteFile(filepath.Join(targetDir, "index.js"), []byte("console.log('Hello from Node.js IDE!');\n"), 0644)
 		_ = os.WriteFile(filepath.Join(targetDir, "package.json"), []byte(fmt.Sprintf("{\n  \"name\": \"%s\",\n  \"version\": \"1.0.0\",\n  \"main\": \"index.js\"\n}\n", projectName)), 0644)
@@ -1357,6 +1360,7 @@ func (h *Handler) FsBrowseHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, models.FsBrowseResult{
+		StorageInstance: h.fileStorage().Instance(),
 		CurrentPath: dir,
 		ParentPath:  parent,
 		HomePath:    homeDir,
@@ -1759,6 +1763,8 @@ func (h *Handler) FileSaveHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Path = expandHome(req.Path)
+	editorFileWrites.Lock()
+	defer editorFileWrites.Unlock()
 
 	// Hash Conflict Check
 	if req.ExpectedHash != "" && !req.Force {
@@ -1798,24 +1804,37 @@ func writeFileKeepMode(path string, data []byte) error {
 	if resolved, err := filepath.EvalSymlinks(path); err == nil {
 		path = resolved
 	}
+	return stageEditorFile(path, data, nil)
+}
+
+// Keep the staged file in the same directory so the final rename replaces one file atomically.
+func stageEditorFile(path string, data []byte, beforeCommit func() error) error {
 	mode := os.FileMode(0644)
 	if fi, err := os.Stat(path); err == nil {
 		mode = fi.Mode().Perm()
 	}
-	tmpPath := path + ".tmp"
-	if err := os.WriteFile(tmpPath, data, mode); err != nil {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".pskcodx-save-*")
+	if err != nil {
 		return err
 	}
-	// WriteFile's mode is reduced by the umask; set the original one exactly
-	if err := os.Chmod(tmpPath, mode); err != nil {
-		_ = os.Remove(tmpPath)
+	defer os.Remove(tmp.Name())
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
 		return err
 	}
-	if err := os.Rename(tmpPath, path); err != nil {
-		_ = os.Remove(tmpPath)
+	if err := tmp.Chmod(mode); err != nil {
+		_ = tmp.Close()
 		return err
 	}
-	return nil
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if beforeCommit != nil {
+		if err := beforeCommit(); err != nil {
+			return err
+		}
+	}
+	return os.Rename(tmp.Name(), path)
 }
 
 func (h *Handler) FilePatchHandler(w http.ResponseWriter, r *http.Request) {
@@ -1825,6 +1844,8 @@ func (h *Handler) FilePatchHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.Path = expandHome(req.Path)
+	editorFileWrites.Lock()
+	defer editorFileWrites.Unlock()
 
 	raw, err := os.ReadFile(req.Path)
 	if err != nil {
@@ -2151,25 +2172,13 @@ func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
 
 	ensureLocalToolsScript(h.Cfg.HomeDir)
 
-	primaryConfigPath := filepath.Join(h.Cfg.HomeDir, ".gemini", "config", "mcp_config.json")
-	legacyConfigPath := filepath.Join(h.Cfg.HomeDir, ".gemini", "antigravity", "mcp_config.json")
-
 	if r.Method == "GET" {
-		content, err := os.ReadFile(primaryConfigPath)
-		chosenPath := primaryConfigPath
-		if err != nil || len(strings.TrimSpace(string(content))) == 0 {
-			legacyContent, err2 := os.ReadFile(legacyConfigPath)
-			if err2 == nil && len(strings.TrimSpace(string(legacyContent))) > 0 {
-				content = legacyContent
-				chosenPath = legacyConfigPath
-			} else if err != nil {
-				content = []byte("{\n  \"mcpServers\": {}\n}")
-			}
+		content, path, err := config.ReadMCP(h.Cfg.HomeDir)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			return
 		}
-		writeJSON(w, http.StatusOK, map[string]interface{}{
-			"path":    chosenPath,
-			"content": string(content),
-		})
+		writeJSON(w, http.StatusOK, map[string]string{"path": path, "content": string(content)})
 		return
 	}
 
@@ -2181,27 +2190,12 @@ func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request body"})
 			return
 		}
-		saveContent := injectTermuxEnvIfNeeded(req.Content)
-
-		// Write to both primary (~/.gemini/config/mcp_config.json) and legacy (~/.gemini/antigravity/mcp_config.json).
-		// 0600: the entries carry secret headers (X-Device-Id = the phone tools key). WriteFile keeps the mode of a
-		// file that already exists, so chmod after.
-		_ = os.MkdirAll(filepath.Dir(primaryConfigPath), 0755)
-		errPrimary := os.WriteFile(primaryConfigPath, []byte(saveContent), 0600)
-		_ = os.Chmod(primaryConfigPath, 0600)
-
-		_ = os.MkdirAll(filepath.Dir(legacyConfigPath), 0755)
-		errLegacy := os.WriteFile(legacyConfigPath, []byte(saveContent), 0600)
-		_ = os.Chmod(legacyConfigPath, 0600)
-
-		if errPrimary != nil && errLegacy != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": errPrimary.Error()})
+		path, err := config.SaveMCP(h.Cfg.HomeDir, []byte(injectTermuxEnvIfNeeded(req.Content)))
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]interface{}{
-			"success": true,
-			"path":    primaryConfigPath,
-		})
+		writeJSON(w, http.StatusOK, map[string]interface{}{"success": true, "path": path})
 		return
 	}
 
@@ -2209,7 +2203,15 @@ func (h *Handler) McpConfigHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func injectTermuxEnvIfNeeded(rawContent string) string {
-	libTermuxExec := "/data/data/com.termux/files/usr/lib/libtermux-exec.so"
+	home, _ := os.UserHomeDir()
+	prefix := agyTermuxPrefix(home)
+	if prefix == "" {
+		return rawContent
+	}
+	if home == "" {
+		home = filepath.Join(filepath.Dir(prefix), "home")
+	}
+	libTermuxExec := filepath.Join(prefix, "lib", "libtermux-exec.so")
 	if _, err := os.Stat(libTermuxExec); err != nil {
 		return rawContent
 	}
@@ -2223,7 +2225,7 @@ func injectTermuxEnvIfNeeded(rawContent string) string {
 	}
 	for _, sVal := range servers {
 		sMap, ok := sVal.(map[string]interface{})
-		if !ok {
+		if !ok || sMap["disabled"] == true {
 			continue
 		}
 		if _, hasCmd := sMap["command"]; hasCmd {
@@ -2235,12 +2237,7 @@ func injectTermuxEnvIfNeeded(rawContent string) string {
 				envMap["LD_PRELOAD"] = libTermuxExec
 			}
 			if _, hasPath := envMap["PATH"]; !hasPath {
-				home, _ := os.UserHomeDir()
-				if home != "" {
-					envMap["PATH"] = filepath.Join(home, ".local", "bin") + ":/data/data/com.termux/files/usr/bin:/system/bin"
-				} else {
-					envMap["PATH"] = "/data/data/com.termux/files/home/.local/bin:/data/data/com.termux/files/usr/bin:/system/bin"
-				}
+				envMap["PATH"] = filepath.Join(home, ".local", "bin") + ":" + filepath.Join(prefix, "bin") + ":/system/bin"
 			}
 			sMap["env"] = envMap
 		}

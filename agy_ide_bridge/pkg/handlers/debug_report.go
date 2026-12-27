@@ -567,7 +567,7 @@ func debugIsBridge(p debugProc) bool {
 		return false
 	}
 	first := filepath.Base(p.argv[0])
-	return strings.HasPrefix(first, "agy_ide_bridge") || strings.HasPrefix(first, "antigem-bridge") || strings.Contains(first, "gemini-server")
+	return strings.HasPrefix(first, "agy_ide_bridge") || strings.HasPrefix(first, "pskcodx-bridge") || strings.Contains(first, "gemini-server")
 }
 
 func debugOtherBridges(procs []debugProc, mask func(string) string) []map[string]interface{} {
@@ -847,7 +847,7 @@ func debugNetCheck(t debugNetTarget) map[string]interface{} {
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 	req, _ := http.NewRequest(http.MethodHead, t.URL, nil)
-	req.Header.Set("User-Agent", "PRIYO CODEX-Troubleshoot")
+	req.Header.Set("User-Agent", "PRIYO-CODEX-Troubleshoot")
 	t1 := time.Now()
 	resp, err := client.Do(req)
 	res["http_ms"] = time.Since(t1).Milliseconds()

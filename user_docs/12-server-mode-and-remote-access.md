@@ -79,7 +79,7 @@ Tapping **"Show"** under **Advanced (server paths and ports)** exposes:
 - **agy binary on the server**: Path to the `agy` CLI executable.
 - **claude binary on the server**: Path to `claude` CLI.
 - **opencode binary on the server**: Path to `opencode` CLI.
-- **Bridge folder (in the server home)**: Directory where PRIYO CODEX stores server runtime files (default: `~/.antigem-server`).
+- **Bridge folder (in the server home)**: Directory where PRIYO CODEX stores server runtime files (default: `~/.pskcodx-server`).
 
 ---
 
@@ -115,13 +115,13 @@ PRIYO CODEX provides two distinct layers of security to prevent unauthorized acc
 
 ### Layer 2: Proxy Access Header (Second Layer)
 *Used when running behind a reverse proxy like nginx or Apache in direct Server mode:*
-- **Header name**: Custom HTTP header (e.g., `X-PRIYO CODEX-Secret`).
+- **Header name**: Custom HTTP header (e.g., `X-PRIYO-CODEX-Secret`).
 - **Header value (secret)**: Secret value required by the reverse proxy.
 - **"Generate" Button**: Generates a random secure secret.
 - **"Copy nginx rule" Button**: Copies a ready-to-paste nginx configuration snippet:
   ```nginx
-  map $http_x_antigem_secret $antigem_key_ok { default 0; "your-secret" 1; }
-  if ($antigem_key_ok = 0) { return 444; }
+  map $http_x_pskcodx_secret $pskcodx_key_ok { default 0; "your-secret" 1; }
+  if ($pskcodx_key_ok = 0) { return 444; }
   ```
   This causes your reverse proxy to silently drop requests from strangers before they even reach the bridge or hub.
 

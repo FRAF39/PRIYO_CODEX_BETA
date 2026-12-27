@@ -34,7 +34,7 @@ Settings → Network Interceptor, offered only when `su` works.
 
 ```mermaid
 flowchart LR
-  APP["Chosen app (uid 10234)"] -->|"connect 1.2.3.4:443"| NAT["kernel: nat OUTPUT → antigem_netcap<br/>REDIRECT to 127.0.0.1:41234"]
+  APP["Chosen app (uid 10234)"] -->|"connect 1.2.3.4:443"| NAT["kernel: nat OUTPUT → pskcodx_netcap<br/>REDIRECT to 127.0.0.1:41234"]
   NAT --> L["engine: transparent listener<br/>for uid 10234"]
   L -->|"SO_ORIGINAL_DST = 1.2.3.4:443"| H["intercept.HandleTCP<br/>(same TLS/HTTP/WS/gRPC/flows)"]
   H -->|"engine dials 1.2.3.4:443<br/>(PRIYO CODEX's uid: never redirected)"| VPN["user's VPN (if any)"] --> NET["Internet"]
@@ -65,29 +65,29 @@ port and shows the first chosen package, the same as VPN mode (`addAllowedApplic
 
 ## The rules
 
-All rules live in our own chain `antigem_netcap` (in `nat` and `filter`, IPv4 and IPv6), reached by one jump at the top
+All rules live in our own chain `pskcodx_netcap` (in `nat` and `filter`, IPv4 and IPv6), reached by one jump at the top
 of `OUTPUT`. `SELF` = PRIYO CODEX's uid, `U1…` = the chosen apps' uids, `P1…` = their ports.
 
 ```sh
 # IPv4 nat: the chosen apps' TCP goes to the engine
-iptables -w -t nat -N antigem_netcap
-iptables -w -t nat -A antigem_netcap -o lo -j RETURN
-iptables -w -t nat -A antigem_netcap -d 127.0.0.0/8 -j RETURN
-iptables -w -t nat -A antigem_netcap -m owner --uid-owner $SELF -j RETURN      # the engine itself: never a loop
-iptables -w -t nat -A antigem_netcap -p tcp -m owner --uid-owner $U1 -j REDIRECT --to-ports $P1
-iptables -w -t nat -I OUTPUT 1 -j antigem_netcap
+iptables -w -t nat -N pskcodx_netcap
+iptables -w -t nat -A pskcodx_netcap -o lo -j RETURN
+iptables -w -t nat -A pskcodx_netcap -d 127.0.0.0/8 -j RETURN
+iptables -w -t nat -A pskcodx_netcap -m owner --uid-owner $SELF -j RETURN      # the engine itself: never a loop
+iptables -w -t nat -A pskcodx_netcap -p tcp -m owner --uid-owner $U1 -j REDIRECT --to-ports $P1
+iptables -w -t nat -I OUTPUT 1 -j pskcodx_netcap
 
 # IPv4 filter: QUIC refused at once (apps fall back to TCP + TLS, which the engine decrypts)
-iptables -w -N antigem_netcap
-iptables -w -A antigem_netcap -p udp --dport 443 -m owner --uid-owner $U1 -j REJECT --reject-with icmp-port-unreachable
-iptables -w -I OUTPUT 1 -j antigem_netcap
+iptables -w -N pskcodx_netcap
+iptables -w -A pskcodx_netcap -p udp --dport 443 -m owner --uid-owner $U1 -j REJECT --reject-with icmp-port-unreachable
+iptables -w -I OUTPUT 1 -j pskcodx_netcap
 
 # IPv6 without a nat table (this phone): the chosen apps' IPv6 TCP gets a reset, so they use IPv4 (captured)
-ip6tables -w -N antigem_netcap
-ip6tables -w -A antigem_netcap -o lo -j RETURN
-ip6tables -w -A antigem_netcap -p tcp -m owner --uid-owner $U1 -j REJECT --reject-with tcp-reset
-ip6tables -w -A antigem_netcap -p udp --dport 443 -m owner --uid-owner $U1 -j REJECT --reject-with icmp6-port-unreachable
-ip6tables -w -I OUTPUT 1 -j antigem_netcap
+ip6tables -w -N pskcodx_netcap
+ip6tables -w -A pskcodx_netcap -o lo -j RETURN
+ip6tables -w -A pskcodx_netcap -p tcp -m owner --uid-owner $U1 -j REJECT --reject-with tcp-reset
+ip6tables -w -A pskcodx_netcap -p udp --dport 443 -m owner --uid-owner $U1 -j REJECT --reject-with icmp6-port-unreachable
+ip6tables -w -I OUTPUT 1 -j pskcodx_netcap
 # IPv6 with a nat table (some phones): REDIRECT like IPv4 instead of the reset; the engine also listens on [::1]:P
 ```
 
@@ -107,7 +107,7 @@ until the rules are gone. Every way out must remove them. Layers:
 | # | Layer | Covers |
 |---|---|---|
 | 1 | **Normal stop**: the app closes the engine's listeners, then a root script removes the jumps and chains | Stop button, notification, tile, agent, picker restart, feature switched off |
-| 2 | **Watchdog** (root `sh`, detached with `setsid`, moved out of the app's cgroup, `oom_score_adj -1000`): checks every second that the engine process is still the same one (PID **and** its start time from `/proc/<pid>/stat`, so a reused PID doesn't count) and that the marker `/dev/antigem_netcap/on` exists; else removes everything and exits. It also cleans up on TERM / HUP / INT. Every 5 s it puts our `OUTPUT` jumps back if netd rewrote the chain. | engine crash, `kill -9`, app killed, force-stop, app update/reinstall, low memory |
+| 2 | **Watchdog** (root `sh`, detached with `setsid`, moved out of the app's cgroup, `oom_score_adj -1000`): checks every second that the engine process is still the same one (PID **and** its start time from `/proc/<pid>/stat`, so a reused PID doesn't count) and that the marker `/dev/pskcodx_netcap/on` exists; else removes everything and exits. It also cleans up on TERM / HUP / INT. Every 5 s it puts our `OUTPUT` jumps back if netd rewrote the chain. | engine crash, `kill -9`, app killed, force-stop, app update/reinstall, low memory |
 | 3 | **No watchdog, no rules**: the start script checks the watchdog runs before it reports "started"; any failed step removes everything it added and fails the start | half-done starts |
 | 4 | **Start always cleans first**: old jumps (also duplicates), chains and an old watchdog (its PID checked against its command line before `kill`) go before new ones are added | leftovers from anything |
 | 5 | **Next app start**: the app remembers "root rules may be on" with the boot time; after an unclean end (layers 1–2 didn't clear it) the next start of PRIYO CODEX runs the cleanup once, quietly | a watchdog that was killed too |
@@ -121,7 +121,7 @@ app's whole process group, which would kill a watchdog still in it. With Magisk 
 The window after a crash is about one second (new connections fail during it; open ones were already gone with the
 engine).
 
-State on the phone (root only, `0700`): `/dev/antigem_netcap/{on, wd.pid, wd.sh, wd.log}`.
+State on the phone (root only, `0700`): `/dev/pskcodx_netcap/{on, wd.pid, wd.sh, wd.log}`.
 
 ## DNS (different from the plan)
 
@@ -199,7 +199,7 @@ use the chosen mode. Agents can't switch the mode (it is the user's setting, lik
 - Phone (debug build): mode Root, `netcap/testapp` `all` against the test server; expected differences: the IPv6 test
   (refused on this phone), UDP and DNS not listed. Load test (4,000 requests at 200/s) for CPU against VPN mode.
 - Next to a VPN: ProtonVPN on (the user logs in), root capture on, the test app's traffic shows and goes through Proton.
-- Cleanup: after Stop no `antigem_netcap` in `iptables -S` / `-t nat -S` / `ip6tables -S`; `kill -9` the engine → rules
+- Cleanup: after Stop no `pskcodx_netcap` in `iptables -S` / `-t nat -S` / `ip6tables -S`; `kill -9` the engine → rules
   gone within ~2 s and the test app works again; `am force-stop ai.antidev` → same; start twice → one jump only; kill
   the watchdog with `-9`, then `am force-stop` + start PRIYO CODEX → layer 5 cleans up.
 

@@ -21,11 +21,11 @@ import (
 	"gvisor.dev/gvisor/pkg/tcpip/network/ipv4"
 	"gvisor.dev/gvisor/pkg/tcpip/stack"
 
-	"antigem/netcap/internal/dnsx"
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/ingress/tun"
-	"antigem/netcap/internal/netsim"
-	"antigem/netcap/internal/service"
+	"pskcodx/netcap/internal/dnsx"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/ingress/tun"
+	"pskcodx/netcap/internal/netsim"
+	"pskcodx/netcap/internal/service"
 )
 
 func dnsAsk(t *testing.T, phone *stack.Stack, name string) dnsmessage.Message {

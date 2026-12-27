@@ -17,11 +17,11 @@ import (
 	"syscall"
 	"time"
 
-	"antigem/netcap/internal/httpapi"
-	"antigem/netcap/internal/ingress/proxy"
-	"antigem/netcap/internal/mcp"
-	"antigem/netcap/internal/resolve"
-	"antigem/netcap/internal/service"
+	"pskcodx/netcap/internal/httpapi"
+	"pskcodx/netcap/internal/ingress/proxy"
+	"pskcodx/netcap/internal/mcp"
+	"pskcodx/netcap/internal/resolve"
+	"pskcodx/netcap/internal/service"
 )
 
 // limitProcs: the engine is I/O bound; on phones with many cores more Go threads mostly add wake-ups (futex).

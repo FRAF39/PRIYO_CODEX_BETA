@@ -22,10 +22,10 @@ import (
 	"golang.org/x/net/http2/h2c"
 	"golang.org/x/net/websocket"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/ingress/proxy"
-	"antigem/netcap/internal/mcp"
-	"antigem/netcap/internal/service"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/ingress/proxy"
+	"pskcodx/netcap/internal/mcp"
+	"pskcodx/netcap/internal/service"
 )
 
 type env struct {

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"antigem/netcap/internal/service"
+	"pskcodx/netcap/internal/service"
 )
 
 // fakeApp plays the PRIYO CODEX app's side of the channel (what ui/data/netcap/NetcapControl.kt must do).

@@ -13,14 +13,14 @@ import (
 )
 
 // On Windows the VS Code extension listens on a named pipe with a new random name each time
-// (\\.\pipe\antigem-browser-<random>) and writes that name to ~/.antigem/run/browser.pipe. Only this user can read their
+// (\\.\pipe\pskcodx-browser-<random>) and writes that name to ~/.pskcodx/run/browser.pipe. Only this user can read their
 // profile folder, so another user can neither learn the name in advance (to put up a pipe of the same name first) nor
 // find out where to connect; the default pipe security gives other users read access at most, never write.
 
 const (
 	pipePrefix = `\\.\pipe\`
 	// pipeNamePrefix is what every pipe of the VS Code extension is called (a name file naming anything else is refused).
-	pipeNamePrefix = pipePrefix + "antigem-browser-"
+	pipeNamePrefix = pipePrefix + "pskcodx-browser-"
 
 	// SECURITY_SQOS_PRESENT | SECURITY_IDENTIFICATION: the pipe's server may learn who connects, never act as this user.
 	securitySqosPresent    = 0x00100000
@@ -36,7 +36,7 @@ func pipeNameFile() string {
 	if err != nil || home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".antigem", "run", "browser.pipe")
+	return filepath.Join(home, ".pskcodx", "run", "browser.pipe")
 }
 
 // SocketPaths lists where to find VS Code: the forced pipe (or name file) alone, else the name file. The file is read

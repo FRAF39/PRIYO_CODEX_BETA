@@ -20,7 +20,7 @@ import (
 type crewDoc struct {
 	Agents  map[string]json.RawMessage `json:"agents"`
 	Servers map[string]json.RawMessage `json:"servers"`
-	// Deny: tool patterns ("antigem_crew_*") denied to every chat; crew agents allow them in their own rules.
+	// Deny: tool patterns ("pskcodx_crew_*") denied to every chat; crew agents allow them in their own rules.
 	Deny []string `json:"deny,omitempty"`
 }
 

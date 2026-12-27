@@ -40,6 +40,13 @@ app/src/main/assets/bin/netcap.xz
 app/src/main/assets/bin/agy_ide_bridge_linux.xz
 termux-am-build/build/
 termux-terminal-emulator-build/build/
+wire-proto/build/
+buildSrc/build/
+i18n-core/build/
+chat-models/build/
+chat-engine/build/
+analytics-core/build/
+pet-engine/build/
 app/src/main/assets/bin/agy_ide_bridge_linux_amd64
 app/src/main/assets/bin/agy_ide_bridge_linux_arm64
 app/src/main/assets/bin/backup_bootstrap
@@ -81,11 +88,13 @@ chat_issue.md
 # Separate projects with their own git repos (no longer submodules of this repo)
 /termux-x11/
 /termux-api/
-/antigem-vscode/
-/antigem-chrome-extension/
-/antigem_mini_apps/
-/antigem_plugins/
-/antigem_languages/
-/antigem_website/
+/pskcodx-vscode/
+/pskcodx-chrome-extension/
+/pskcodx_mini_apps/
+/pskcodx_plugins/
+/pskcodx_languages/
+/pskcodx_website/
 /my_website/
 /website/
+# Pinned UI reference for docs/eta_ui_guide
+/.references/Eta/

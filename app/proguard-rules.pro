@@ -1,5 +1,10 @@
 # ProGuard & R8 optimization rules for PRIYO CODEX
 
+# Match the focus workaround in PskCodexApplication in optimized release builds (b/469958424).
+-assumevalues class androidx.compose.ui.ComposeUiFlags {
+    public static boolean isBypassUnfocusableComposeViewEnabled return false;
+}
+
 # Kotlin Coroutines
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
@@ -87,10 +92,10 @@
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 
 # Shizuku starts this class by name (from this APK) in a process of its own
--keep class ai.antigem.data.adb.DeviceShellService { <init>(...); }
+-keep class ai.pskcodx.data.adb.DeviceShellService { <init>(...); }
 # The virtual screen helper: Shizuku starts the service by name, app_process the main class (docs/vscreen)
--keep class ai.antigem.data.vscreen.VScreenService { <init>(...); }
--keep class ai.antigem.data.vscreen.VScreenMain { public static void main(java.lang.String[]); }
+-keep class ai.pskcodx.data.vscreen.VScreenService { <init>(...); }
+-keep class ai.pskcodx.data.vscreen.VScreenMain { public static void main(java.lang.String[]); }
 
 # Keep CREATOR on every Parcelable, so view states saved by library or system views
 # (e.g. androidx ViewPager$SavedState) can be read back when the activity is recreated
@@ -124,3 +129,8 @@
 # and the AAR ships no keep rules.
 -keep class com.google.ai.edge.litertlm.** { *; }
 -dontwarn com.google.ai.edge.litertlm.**
+
+# WebView @JavascriptInterface bridges (browser & YouTube background media tracking)
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}

@@ -36,7 +36,7 @@ Host rules:
   with that host. The address is checked when the socket connects, for every connection: `fetch` and XHR,
   subresources, WebSocket handshakes and redirects.
 - PRIYO CODEX's own local servers can never be reached, even with `localhost: true`: ports `1234`, `1235`, `8765` and
-  `8865` in the `com.termux` build, `1236`, `1237`, `8767` and `8867` in the `com.antigem` build.
+  `8865` in the `com.termux` build, `1236`, `1237`, `8767` and `8867` in the `com.pskcodx` build.
 - Widening the hosts or ports in the manifest asks the user again; narrowing them keeps the user's choice. See
   [permissions](permissions.md#when-a-declaration-changes).
 
@@ -47,7 +47,7 @@ redirect or a connection blocked on the way fails with `TypeError` instead ("Fai
 try {
   await fetch('https://example.com/');
 } catch (e) {
-  if (e.name === 'NotAllowedError') PRIYO CODEX.ui.toast('This app may not connect to example.com');
+  if (e.name === 'NotAllowedError') PriyoCodex.ui.toast('This app may not connect to example.com');
   else throw e;
 }
 ```
@@ -61,7 +61,7 @@ try {
   Put them in `init.headers`: a `Request` object built beforehand has already dropped them.
 - `Accept-Encoding`, `Content-Length`, `Host` and `Connection` are managed natively and ignored if you set them.
   Compressed responses are decompressed for you.
-- Without your own `User-Agent`, requests use the WebView's user agent plus ` AntiGemMiniApp/1`.
+- Without your own `User-Agent`, requests use the WebView's user agent plus ` PskCodexMiniApp/1`.
 - `http:` and `https:` both work. Other schemes reject with `TypeError`.
 - **Streaming responses.** The body arrives as a real stream (`res.body.getReader()` works for downloads and
   server-sent events). Request bodies are sent in one piece (no upload streaming).
@@ -168,7 +168,7 @@ Two native features load web URLs for the app too:
 
 - **Notification images** (`icon`, `smallIcon`, `image` in [notifications](notifications.md)) from an `http(s)` URL
   are fetched as the app: the same hosts list, cookies and `localhost` rules.
-- **The media viewer** (`PRIYO CODEX.ui.viewMedia`) checks a web URL against the hosts list; a hostname that points to
+- **The media viewer** (`PriyoCodex.ui.viewMedia`) checks a web URL against the hosts list; a hostname that points to
   this phone needs the `localhost` permission too.
 
 ## Cookies and credentials
@@ -185,7 +185,7 @@ The app has one persistent cookie jar (see [storage](storage.md#cookies)):
 
 - Cookies are applied on every hop of a redirect, so a login that redirects keeps its session.
 - If you set a `Cookie` header yourself, it is merged with the jar's cookies; your values win for the same name.
-- `PRIYO CODEX.cookies.import(url, header)` saves a `Cookie:` header the user copied from a browser, for APIs that need a
+- `PriyoCodex.cookies.import(url, header)` saves a `Cookie:` header the user copied from a browser, for APIs that need a
   browser login.
 
 ## Not supported

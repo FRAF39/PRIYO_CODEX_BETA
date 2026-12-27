@@ -1,4 +1,4 @@
-// Package term runs shells in pseudo terminals for the browser version of PRIYO CODEX (antigem-web): its Terminal panel.
+// Package term runs shells in pseudo terminals for the browser version of PRIYO CODEX (pskcodx-web): its Terminal panel.
 // A session lives in the bridge, so it keeps running while the page reloads or closes; a page that comes back
 // reattaches and gets the recent output again. Nothing else uses these routes (the app has its own terminal), so they
 // change nothing for the phone or VS Code.
@@ -306,7 +306,7 @@ func workDir(dir string) string {
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  32 << 10,
 	WriteBufferSize: 32 << 10,
-	// antigem-web's server connects without an Origin; a page served by the bridge itself is the same host
+	// pskcodx-web's server connects without an Origin; a page served by the bridge itself is the same host
 	CheckOrigin: func(r *http.Request) bool {
 		origin := r.Header.Get("Origin")
 		if origin == "" {

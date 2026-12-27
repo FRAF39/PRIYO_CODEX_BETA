@@ -27,10 +27,10 @@ import (
 	"gvisor.dev/gvisor/pkg/tcpip/transport/udp"
 	"gvisor.dev/gvisor/pkg/waiter"
 
-	"antigem/netcap/internal/dnsx"
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/intercept"
-	"antigem/netcap/internal/netsim"
+	"pskcodx/netcap/internal/dnsx"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/intercept"
+	"pskcodx/netcap/internal/netsim"
 )
 
 // Config of the tunnel ingress.

@@ -9,9 +9,9 @@ import (
 
 	"github.com/itchyny/gojq"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/query"
-	"antigem/netcap/internal/redact"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/query"
+	"pskcodx/netcap/internal/redact"
 )
 
 // SummaryOptions for Summarize.

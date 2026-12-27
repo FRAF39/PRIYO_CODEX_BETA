@@ -5,7 +5,7 @@ package handlers
 // agy keeps its Google login in ~/.gemini/jetski-standalone-oauth-token when there is no OS keyring (Android/Termux,
 // headless Linux servers): that file is the only per-account state agy has. agy reads it again on every sign-in
 // status check, so switching accounts is: keep copies of the file, write another copy in its place, then let the
-// app ask for the sign-in status. Saved copies live in ~/.gemini/antigem-accounts/<email>.json; tokens never leave
+// app ask for the sign-in status. Saved copies live in ~/.gemini/pskcodx-accounts/<email>.json; tokens never leave
 // the bridge (the app only gets emails and dates).
 //
 // One thing a running hub does not reload on its own after the file is swapped: its account feature switches (agy's
@@ -30,11 +30,13 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"gemini-server/pkg/config"
 )
 
 const (
 	agyTokenFileName   = "jetski-standalone-oauth-token"
-	agyAccountsDirName = "antigem-accounts"
+	agyAccountsDirName = "pskcodx-accounts"
 )
 
 var (
@@ -129,32 +131,6 @@ func readAgyTokenFile(path string) (map[string]interface{}, error) {
 	return t, nil
 }
 
-// writeFileAtomic writes through a temp file + rename in the same folder, so agy never reads a half-written file.
-func writeFileAtomic(path string, data []byte) error {
-	dir := filepath.Dir(path)
-	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
-	}
-	tmp, err := os.CreateTemp(dir, ".antigem-tmp-*")
-	if err != nil {
-		return err
-	}
-	tmpName := tmp.Name()
-	defer os.Remove(tmpName) // no-op after a successful rename
-	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Chmod(0600); err != nil {
-		tmp.Close()
-		return err
-	}
-	if err := tmp.Close(); err != nil {
-		return err
-	}
-	return os.Rename(tmpName, path)
-}
-
 func (h *Handler) readAgySavedAccounts() []agySavedAccount {
 	entries, err := os.ReadDir(h.agyAccountsDir())
 	if err != nil {
@@ -200,7 +176,7 @@ func (h *Handler) writeAgySaved(acc agySavedAccount) error {
 	if err != nil {
 		return err
 	}
-	return writeFileAtomic(acc.file, data)
+	return config.WritePrivateFile(acc.file, data)
 }
 
 // saveLiveLocked saves the signed-in login (updating the copy of the same email). Returns its email.
@@ -386,7 +362,7 @@ func (h *Handler) AgyAccountsHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		applySwitch := func() error {
-			if err := writeFileAtomic(h.agyLiveTokenPath(), data); err != nil {
+			if err := config.WritePrivateFile(h.agyLiveTokenPath(), data); err != nil {
 				return err
 			}
 			target.UsedAt = time.Now().UnixMilli()

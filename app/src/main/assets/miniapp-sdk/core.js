@@ -10,8 +10,8 @@
   try { delete window.__AG_BOOT; } catch (e) { window.__AG_BOOT = undefined; }
 
   // ------------------------------------------------------------------ transport
-  var nativeObj = window.__antigemNative;
-  var legacyObj = window.__antigemNativeLegacy;
+  var nativeObj = window.__pskcodxNative;
+  var legacyObj = window.__pskcodxNativeLegacy;
   var nextId = 1;
   var pending = new Map();
   var listeners = Object.create(null);
@@ -121,14 +121,14 @@
   // ------------------------------------------------------------------ base look & theme
   var head = document.head || document.documentElement;
   var base = document.createElement('style');
-  base.id = 'antigem-base';
+  base.id = 'pskcodx-base';
   base.textContent =
     ':where(html){-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}' +
     ':where(body){overscroll-behavior:none;-webkit-touch-callout:none}' +
     ':where(img,a){-webkit-user-drag:none;-webkit-touch-callout:none}';
   head.appendChild(base);
   var themeStyle = document.createElement('style');
-  themeStyle.id = 'antigem-theme';
+  themeStyle.id = 'pskcodx-theme';
   head.appendChild(themeStyle);
 
   var theme = {};
@@ -140,7 +140,7 @@
     css += '--ag-app-color:' + (theme.appColor || colors.primary || '#6750a4') + ';color-scheme:' + (theme.dark ? 'dark' : 'light') + '}';
     themeStyle.textContent = css;
     document.documentElement.setAttribute('data-theme', theme.dark ? 'dark' : 'light');
-    if (window.PRIYO CODEX) window.PRIYO CODEX.theme = theme;
+    if (window.PRIYO CODEX) window.PriyoCodex.theme = theme;
   }
   applyTheme(BOOT.theme);
   on('theme', function (t) { applyTheme(t); });
@@ -267,7 +267,7 @@
     delete: function (path, o) { return call('fs.delete', { path: path, recursive: !!(o && o.recursive) }).then(function () {}); },
     move: function (from, to) { return call('fs.move', { from: from, to: to }).then(function () {}); },
     /** URL for <img>/<video>/fetch. {thumb: px}: a native JPEG thumbnail (photos and video frames). HEIC/HEIF become JPEG. */
-    url: function (path, o) { return location.origin + '/_antigem/fs?p=' + encodeURIComponent(path) + (o && o.thumb ? '&thumb=' + Math.round(o.thumb) : ''); },
+    url: function (path, o) { return location.origin + '/_pskcodx/fs?p=' + encodeURIComponent(path) + (o && o.thumb ? '&thumb=' + Math.round(o.thumb) : ''); },
     pick: function (o) { return call('fs.pick', { accept: (o && o.accept) || '*/*', multiple: !!(o && o.multiple) }); },
     /** The user picks a folder in PRIYO CODEX's file explorer; the app gets the manifest's "pick" access to it. → {path, access} | null */
     pickFolder: function () { return call('fs.pickFolder'); },
@@ -475,7 +475,7 @@
         send('bg.done', { runId: t.runId, ok: ok, error: err ? String((err && err.stack) || (err && err.message) || err) : '' });
       };
       var h = bgHandlers[t.name] || bgHandlers['*'];
-      if (typeof h !== 'function') { finish(false, 'No handler: call PRIYO CODEX.background.on("' + t.name + '", fn) in the background script'); return; }
+      if (typeof h !== 'function') { finish(false, 'No handler: call PriyoCodex.background.on("' + t.name + '", fn) in the background script'); return; }
       Promise.resolve().then(function () { return h({ name: t.name, reason: t.reason, runId: t.runId, data: t.data || null }); })
         .then(function () { finish(true); }, function (e) { console.error(e); finish(false, e); });
     });

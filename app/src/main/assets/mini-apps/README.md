@@ -21,9 +21,9 @@ only renders. Everything else is native and gated by permissions the user grants
 ```
 
 - No build step. Write plain HTML, CSS and JS. ES modules (`<script type="module">`) and relative imports work.
-- Each app is served at its own origin, `https://<slug>.antigem.invalid/`, where the app folder is the root
+- Each app is served at its own origin, `https://<slug>.pskcodx.invalid/`, where the app folder is the root
   (`/style.css` is `my-app/style.css`).
-- The runtime injects `/_antigem/sdk.js` at the top of `<head>` of every HTML page, so `window.PRIYO CODEX` exists before
+- The runtime injects `/_pskcodx/sdk.js` at the top of `<head>` of every HTML page, so `window.PRIYO CODEX` exists before
   your scripts run. Don't include it yourself.
 - Paths that aren't files and have no extension fall back to the entry page, so SPA routing works.
 
@@ -64,7 +64,7 @@ only renders. Everything else is native and gated by permissions the user grants
 
 An app can only use what it declares, and the user grants each declared permission (like Android). Undeclared or
 denied capabilities reject with a `DOMException` named `NotAllowedError`. The app's private `data/` folder,
-`localStorage`, `PRIYO CODEX.storage`, IndexedDB and the native UI need no permission.
+`localStorage`, `PriyoCodex.storage`, IndexedDB and the native UI need no permission.
 
 | Name | Declaration | Gives |
 |---|---|---|
@@ -94,7 +94,7 @@ denied capabilities reject with a `DOMException` named `NotAllowedError`. The ap
 - Each folder is its own permission (`storage:<path>`): the user can allow some folders and not others. The access
   comes from the manifest only, the user just allows or denies it: `read` (read, list), `write` (create, change,
   delete; no reading), `readwrite`.
-- `pick`: the app may call `PRIYO CODEX.fs.pickFolder()`; the user then chooses any folder in PRIYO CODEX's file explorer and
+- `pick`: the app may call `PriyoCodex.fs.pickFolder()`; the user then chooses any folder in PRIYO CODEX's file explorer and
   the app gets that access to it.
 - In the list form (`"permissions": ["storage"]`) storage is ignored: name the folders.
 - `"storage": true` (or `{"full": true, "access": "read"}`) asks for **all files**. That, a folder like `~/`, `/sdcard`,
@@ -110,126 +110,126 @@ Apps of one developer can share files, like Android apps with the same sharedUse
 permission prompt:
 
 ```js
-await PRIYO CODEX.fs.write('app:com.you.notes/inbox/todo.txt', 'from Tasks');
-const list = await PRIYO CODEX.fs.list('app:com.you.notes/inbox');
-const groups = (await PRIYO CODEX.fs.folders()).filter(f => f.source === 'shared'); // [{path: 'app:com.you.notes', app: {id, name}}]
+await PriyoCodex.fs.write('app:com.you.notes/inbox/todo.txt', 'from Tasks');
+const list = await PriyoCodex.fs.list('app:com.you.notes/inbox');
+const groups = (await PriyoCodex.fs.folders()).filter(f => f.source === 'shared'); // [{path: 'app:com.you.notes', app: {id, name}}]
 ```
 
 - Installed apps share only with installed apps signed with the **same key**: a package whose `shared_id` group already
   has an app signed by another key is not installed. Development apps share only with other development apps.
-- Only the `data/` folder is shared (`PRIYO CODEX.storage`, IndexedDB and cookies stay per app). Uninstalling an app deletes
+- Only the `data/` folder is shared (`PriyoCodex.storage`, IndexedDB and cookies stay per app). Uninstalling an app deletes
   its `data/` for the whole group.
 - The install screen and App info show which apps share data.
 
-Never reachable, whatever is granted: other mini apps' code (`~/mini-apps/`) and data (`~/.antigem/`; only its
+Never reachable, whatever is granted: other mini apps' code (`~/mini-apps/`) and data (`~/.pskcodx/`; only its
 `shared_id` group's `data/` folders), hidden folders in home (`~/.ssh`, `~/.codex`, …), anything outside home and `/sdcard`, and PRIYO CODEX's own local ports.
 Widening a permission in the manifest (more hosts, ports or access) asks the user again; narrowing or reordering
 keeps the user's choice. Ignored or suspicious manifest entries are printed as warnings in the app's console.
 
 Ask for the least you need. Most apps need no network at all. States are `granted`, `denied` and `prompt`
-(the user hasn't decided yet: the first use or `PRIYO CODEX.permissions.request()` shows a native prompt).
+(the user hasn't decided yet: the first use or `PriyoCodex.permissions.request()` shows a native prompt).
 
 ## The PRIYO CODEX API
 
 ```js
-PRIYO CODEX.app      // {id, name, version, origin}
-PRIYO CODEX.page     // {id, path, params, root, background}: params = the query string as an object; root = the first page; background = a background task
-PRIYO CODEX.ready    // Promise. Calls made earlier are queued, so awaiting is optional
-PRIYO CODEX.theme    // {dark, colors: {primary: '#rrggbb', ...}}, also live CSS variables --ag-*
-PRIYO CODEX.on(event, fn) / PRIYO CODEX.off(event, fn)
+PriyoCodex.app      // {id, name, version, origin}
+PriyoCodex.page     // {id, path, params, root, background}: params = the query string as an object; root = the first page; background = a background task
+PriyoCodex.ready    // Promise. Calls made earlier are queued, so awaiting is optional
+PriyoCodex.theme    // {dark, colors: {primary: '#rrggbb', ...}}, also live CSS variables --ag-*
+PriyoCodex.on(event, fn) / PriyoCodex.off(event, fn)
 //   'theme' (theme changed) · 'resume' / 'pause' (page shown/hidden) · 'storage' ({key}: another page changed a key)
 //   'permission' ({name, state})
 
 // Key-value storage: synchronous, JSON values, native, shared by every page of the app
-PRIYO CODEX.storage.get(key, fallback?) · set(key, value) · remove(key) · keys() · clear()
+PriyoCodex.storage.get(key, fallback?) · set(key, value) · remove(key) · keys() · clear()
 
 // Files: "data/..." = the app's private folder (always allowed); "~/..." or "/sdcard/..." need a granted storage folder
-await PRIYO CODEX.fs.read(path, {encoding: 'utf8' | 'base64'}?)   // string
-await PRIYO CODEX.fs.readJSON(path)
-await PRIYO CODEX.fs.write(path, stringOrArrayBufferOrUint8ArrayOrBlob, {append}?)
-await PRIYO CODEX.fs.writeJSON(path, value)
-await PRIYO CODEX.fs.list(path)      // [{name, path, type: 'file' | 'dir', size, mtime}]
-await PRIYO CODEX.fs.stat(path)      // {name, path, type, size, mtime} or null
-await PRIYO CODEX.fs.exists(path)
-await PRIYO CODEX.fs.mkdir(path) · delete(path, {recursive}?) · move(from, to)
-PRIYO CODEX.fs.url(path)             // URL for <img>, <video> or fetch, streamed natively
-await PRIYO CODEX.fs.pick({accept: 'image/*', multiple}?)   // native picker → [{name, path, size, type}], copied into data/imports/
-PRIYO CODEX.fs.url(path, {thumb: 320}) // a native JPEG thumbnail (photos, HEIC, video frames), cached: use it for grids
-await PRIYO CODEX.fs.pickFolder()        // PRIYO CODEX's file explorer → {path, access} | null (needs "pick" in the manifest)
-await PRIYO CODEX.fs.folders()           // [{path, access, source: "own" | "shared" | "manifest" | "picked"}]
-await PRIYO CODEX.fs.forgetFolder(path?) // give back a picked folder
+await PriyoCodex.fs.read(path, {encoding: 'utf8' | 'base64'}?)   // string
+await PriyoCodex.fs.readJSON(path)
+await PriyoCodex.fs.write(path, stringOrArrayBufferOrUint8ArrayOrBlob, {append}?)
+await PriyoCodex.fs.writeJSON(path, value)
+await PriyoCodex.fs.list(path)      // [{name, path, type: 'file' | 'dir', size, mtime}]
+await PriyoCodex.fs.stat(path)      // {name, path, type, size, mtime} or null
+await PriyoCodex.fs.exists(path)
+await PriyoCodex.fs.mkdir(path) · delete(path, {recursive}?) · move(from, to)
+PriyoCodex.fs.url(path)             // URL for <img>, <video> or fetch, streamed natively
+await PriyoCodex.fs.pick({accept: 'image/*', multiple}?)   // native picker → [{name, path, size, type}], copied into data/imports/
+PriyoCodex.fs.url(path, {thumb: 320}) // a native JPEG thumbnail (photos, HEIC, video frames), cached: use it for grids
+await PriyoCodex.fs.pickFolder()        // PRIYO CODEX's file explorer → {path, access} | null (needs "pick" in the manifest)
+await PriyoCodex.fs.folders()           // [{path, access, source: "own" | "shared" | "manifest" | "picked"}]
+await PriyoCodex.fs.forgetFolder(path?) // give back a picked folder
 
 // Permissions
-PRIYO CODEX.permissions.all()            // {name: state} for every declared permission
-PRIYO CODEX.permissions.query(name)      // 'granted' | 'denied' | 'prompt' | 'undeclared'
-await PRIYO CODEX.permissions.request(name)   // shows the native prompt → 'granted' | 'denied' | 'undeclared'
+PriyoCodex.permissions.all()            // {name: state} for every declared permission
+PriyoCodex.permissions.query(name)      // 'granted' | 'denied' | 'prompt' | 'undeclared'
+await PriyoCodex.permissions.request(name)   // shows the native prompt → 'granted' | 'denied' | 'undeclared'
 
 // Native UI
-PRIYO CODEX.ui.toast(text, {long}?)
-await PRIYO CODEX.ui.alert(msg | {title, message, ok})
-await PRIYO CODEX.ui.confirm(msg | {title, message, ok, cancel, destructive})   // boolean
-await PRIYO CODEX.ui.prompt(msg | {title, message, value, placeholder, ok, cancel})   // string or null
-await PRIYO CODEX.ui.sheet({title, items: [{id, label, icon?, destructive?}]})   // chosen id or null; icon = emoji
-await PRIYO CODEX.ui.pickDate({value?: 'YYYY-MM-DD', title?})   // string or null
-await PRIYO CODEX.ui.pickTime({value?: 'HH:MM'})                // string or null
-PRIYO CODEX.ui.viewMedia({items, index})  // native full-screen photo/video viewer: swipe, pinch/double-tap zoom, system video
+PriyoCodex.ui.toast(text, {long}?)
+await PriyoCodex.ui.alert(msg | {title, message, ok})
+await PriyoCodex.ui.confirm(msg | {title, message, ok, cancel, destructive})   // boolean
+await PriyoCodex.ui.prompt(msg | {title, message, value, placeholder, ok, cancel})   // string or null
+await PriyoCodex.ui.sheet({title, items: [{id, label, icon?, destructive?}]})   // chosen id or null; icon = emoji
+await PriyoCodex.ui.pickDate({value?: 'YYYY-MM-DD', title?})   // string or null
+await PriyoCodex.ui.pickTime({value?: 'HH:MM'})                // string or null
+PriyoCodex.ui.viewMedia({items, index})  // native full-screen photo/video viewer: swipe, pinch/double-tap zoom, system video
                                      // player, share. items: paths, https URLs or {src, type: 'image'|'video', title} → {index}
-PRIYO CODEX.ui.statusBar({color})        // any CSS color; icon contrast is automatic
+PriyoCodex.ui.statusBar({color})        // any CSS color; icon contrast is automatic
 
 // Device
-PRIYO CODEX.device.haptic(kind)          // 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
-await PRIYO CODEX.device.share({title, text, url})
-await PRIYO CODEX.device.copy(text)
-await PRIYO CODEX.device.paste()         // needs `clipboard`
-PRIYO CODEX.device.openUrl(url)          // opens in the system browser
-await PRIYO CODEX.device.status()        // {network: {online, type, metered}, battery: {level, charging, saver}}
-PRIYO CODEX.on('network', n => {}) · PRIYO CODEX.on('battery', b => {})   // while the app is on screen, when they change
-await PRIYO CODEX.device.info()          // {manufacturer, model, android, sdk, dark, locale}
+PriyoCodex.device.haptic(kind)          // 'light' | 'medium' | 'heavy' | 'selection' | 'success' | 'warning' | 'error'
+await PriyoCodex.device.share({title, text, url})
+await PriyoCodex.device.copy(text)
+await PriyoCodex.device.paste()         // needs `clipboard`
+PriyoCodex.device.openUrl(url)          // opens in the system browser
+await PriyoCodex.device.status()        // {network: {online, type, metered}, battery: {level, charging, saver}}
+PriyoCodex.on('network', n => {}) · PriyoCodex.on('battery', b => {})   // while the app is on screen, when they change
+await PriyoCodex.device.info()          // {manufacturer, model, android, sdk, dark, locale}
 
 // Notifications (need `notifications`): see "Notifications" below
-await PRIYO CODEX.notify.show({id, title, body, ...})   // → {id}; same id updates in place
-await PRIYO CODEX.notify.channel({id, name, importance, sound, vibrate, lights, badge})
-await PRIYO CODEX.notify.active() · dismiss(id?) · deleteChannel(id)
-PRIYO CODEX.on('notification', e => {})  // {id, action: "tap" | "dismiss" | <button id>, reply?, queued?}
+await PriyoCodex.notify.show({id, title, body, ...})   // → {id}; same id updates in place
+await PriyoCodex.notify.channel({id, name, importance, sound, vibrate, lights, badge})
+await PriyoCodex.notify.active() · dismiss(id?) · deleteChannel(id)
+PriyoCodex.on('notification', e => {})  // {id, action: "tap" | "dismiss" | <button id>, reply?, queued?}
 // Reminders: kept natively, they fire with the app closed and survive restarts and reboots. Same id = replaced.
-await PRIYO CODEX.notify.schedule({id?, title, body, at?, delay?, repeat?, exact?, ...any notify.show option})   // → {id, at, repeat}
+await PriyoCodex.notify.schedule({id?, title, body, at?, delay?, repeat?, exact?, ...any notify.show option})   // → {id, at, repeat}
 //   at:     Date | epoch ms | "HH:MM" (next time of day) | "2026-12-24T18:00" (local)
 //   delay:  ms or "10m" / "2h" / "1d"
 //   repeat: "daily" | "weekly" | "weekdays" | "hourly" | "2h" | {every: "30m"} | {days: ["mon", "thu"], time?: "08:00"}
 //           plus optional until (Date/ms) and count (fire N times)
 //   exact:  default true (on time even in Doze); false lets Android batch it
-await PRIYO CODEX.notify.list()          // scheduled reminders: [{id, title, body, repeat, at}]
-await PRIYO CODEX.notify.cancel(id) · PRIYO CODEX.notify.cancelAll()   // cancel reminders (and the shown notification)
+await PriyoCodex.notify.list()          // scheduled reminders: [{id, title, body, repeat, at}]
+await PriyoCodex.notify.cancel(id) · PriyoCodex.notify.cancelAll()   // cancel reminders (and the shown notification)
 
 // Cookies: each app has a permanent cookie jar, sent automatically (fetch credentials: 'omit' turns it off)
-await PRIYO CODEX.cookies.list(url?)     // [{name, value, domain, path, expires, session, secure, httpOnly}]
-await PRIYO CODEX.cookies.get(url, name)
-await PRIYO CODEX.cookies.set({url, name, value, path?, domain?, expires?: Date|ms, maxAge?: s, secure?, httpOnly?})
-await PRIYO CODEX.cookies.import(url, "a=1; b=2", {days?})   // a "Cookie:" header the user pasted (e.g. a login)
-await PRIYO CODEX.cookies.delete({url?, name?, path?}) · PRIYO CODEX.cookies.clear(url?)
+await PriyoCodex.cookies.list(url?)     // [{name, value, domain, path, expires, session, secure, httpOnly}]
+await PriyoCodex.cookies.get(url, name)
+await PriyoCodex.cookies.set({url, name, value, path?, domain?, expires?: Date|ms, maxAge?: s, secure?, httpOnly?})
+await PriyoCodex.cookies.import(url, "a=1; b=2", {days?})   // a "Cookie:" header the user pasted (e.g. a login)
+await PriyoCodex.cookies.delete({url?, name?, path?}) · PriyoCodex.cookies.clear(url?)
 
 // Background tasks (need `background` + the manifest's background script). See "Background tasks".
-await PRIYO CODEX.background.register(name, {every: "1h"} | {delay: "10m"} | {at: "07:30", repeat: "daily"}, ...)
-await PRIYO CODEX.background.list() · cancel(name?) · run(name)
-PRIYO CODEX.background.on(name, async (task) => {...})   // in the background script
+await PriyoCodex.background.register(name, {every: "1h"} | {delay: "10m"} | {at: "07:30", repeat: "daily"}, ...)
+await PriyoCodex.background.list() · cancel(name?) · run(name)
+PriyoCodex.background.on(name, async (task) => {...})   // in the background script
 
 // Navigation: every page is a native screen (slide in, swipe or back to return)
-PRIYO CODEX.nav.push(path, params?)      // path relative to the app root, e.g. nav.push('item.html', {id: 7})
-PRIYO CODEX.nav.back()                   // close this page
-PRIYO CODEX.nav.close()                  // close the whole app
-PRIYO CODEX.onBack(fn)                   // fn() returns true if it handled back (close your own panel, go to the first tab)
+PriyoCodex.nav.push(path, params?)      // path relative to the app root, e.g. nav.push('item.html', {id: 7})
+PriyoCodex.nav.back()                   // close this page
+PriyoCodex.nav.close()                  // close the whole app
+PriyoCodex.onBack(fn)                   // fn() returns true if it handled back (close your own panel, go to the first tab)
 
 // PRIYO CODEX MCP tools (need `mcp:<server>`)
-await PRIYO CODEX.mcp.list(server)       // tools[]
-await PRIYO CODEX.mcp.call(server, tool, args)
+await PriyoCodex.mcp.list(server)       // tools[]
+await PriyoCodex.mcp.call(server, tool, args)
 
 // Dev
-PRIYO CODEX.dev.console()                // native console panel: every log and error, plus a JS input
-PRIYO CODEX.dev.devtools()               // Eruda devtools: elements, network, storage
-PRIYO CODEX.reload()
+PriyoCodex.dev.console()                // native console panel: every log and error, plus a JS input
+PriyoCodex.dev.devtools()               // Eruda devtools: elements, network, storage
+PriyoCodex.reload()
 
 // Threads (see "Threads" below)
-PRIYO CODEX.thread.run(fn, args?) · map(items, fn) · pool(size) · cores
+PriyoCodex.thread.run(fn, args?) · map(items, fn) · pool(size) · cores
 ```
 
 ## Standard web APIs, routed natively
@@ -245,16 +245,16 @@ Write ordinary web code. These are handled natively behind the scenes:
   clearing the WebView's data.
 - **`indexedDB`** is native SQLite (the standard API, plus libraries like `idb`). Booleans are not valid IndexedDB
   keys, so index `0`/`1` instead.
-- **`alert()` / `confirm()` / `prompt()`** show native dialogs. In new code prefer `PRIYO CODEX.ui.*` (async, with titles).
+- **`alert()` / `confirm()` / `prompt()`** show native dialogs. In new code prefer `PriyoCodex.ui.*` (async, with titles).
 - **`<input type="file">`** opens the native picker.
 - **`console.*`**, uncaught errors and unhandled rejections go to the native console panel and the log file.
 - **`new Worker(...)`** (classic, `{type: 'module'}` or a `blob:` URL) works too: the SDK is put into every worker, so
-  `fetch`, XHR, `WebSocket`, `EventSource`, `indexedDB` (the same databases as the page) and `PRIYO CODEX.fs` / `mcp` /
+  `fetch`, XHR, `WebSocket`, `EventSource`, `indexedDB` (the same databases as the page) and `PriyoCodex.fs` / `mcp` /
   `notify` / `thread` work inside it, with the same permissions. `importScripts` and module `import` of your own files
   work. Not in workers: `localStorage` (no browser has it there) and the UI APIs. `SharedArrayBuffer` is not available
   (Android WebView doesn't support cross-origin isolation), so threads share data by messages, not memory.
 
-## Threads: `PRIYO CODEX.thread`
+## Threads: `PriyoCodex.thread`
 
 Heavy work (parsing, image processing, search, math) goes on other CPU cores, so the UI never stutters. Each thread is
 a real OS thread with its own V8 engine; a pool sized to the phone (cores − 1) is started on first use and reused.
@@ -262,20 +262,20 @@ a real OS thread with its own V8 engine; a pool sized to the phone (cores − 1)
 ```js
 // Runs on another core. The function is copied to the thread as source code:
 // it can't use variables from outside it, so pass everything in as arguments.
-const sum = await PRIYO CODEX.thread.run((a, b) => a + b, [2, 40]);
+const sum = await PriyoCodex.thread.run((a, b) => a + b, [2, 40]);
 
 // Spread a list over all cores; results come back in order
-const sizes = await PRIYO CODEX.thread.map(urls, async (url) => (await (await fetch(url)).arrayBuffer()).byteLength);
+const sizes = await PriyoCodex.thread.map(urls, async (url) => (await (await fetch(url)).arrayBuffer()).byteLength);
 
 // Your own pool (e.g. 2 threads for background work); close it when done
-const pool = PRIYO CODEX.thread.pool(2);
+const pool = PriyoCodex.thread.pool(2);
 await pool.run(fn, [args]);
 pool.close();
 
-PRIYO CODEX.thread.cores   // number of CPU cores
+PriyoCodex.thread.cores   // number of CPU cores
 ```
 
-Inside a thread the function may be `async` and may use `fetch`, `indexedDB` and `PRIYO CODEX.fs`. A thrown error rejects
+Inside a thread the function may be `async` and may use `fetch`, `indexedDB` and `PriyoCodex.fs`. A thrown error rejects
 the promise with the same name and message. Arguments and results are copied (structured clone); an `ArrayBuffer` or
 typed array returned is moved without copying. For a long-running thread with its own message protocol, use a normal
 `new Worker('worker.js')`.
@@ -284,29 +284,29 @@ typed array returned is moved without copying. For a long-running thread with it
 
 ```js
 // send: the user picks the app (mini apps that accept it, or "Other apps…" = Android's share sheet)
-await PRIYO CODEX.intent.send({ action: 'share', path: '/sdcard/DCIM/x.jpg', title: 'Sunset' });   // → {to}
-await PRIYO CODEX.intent.send({ action: 'share', text: 'Hello', url: 'https://example.com' });
+await PriyoCodex.intent.send({ action: 'share', path: '/sdcard/DCIM/x.jpg', title: 'Sunset' });   // → {to}
+await PriyoCodex.intent.send({ action: 'share', text: 'Hello', url: 'https://example.com' });
 // receive (declare "intents" in the manifest)
-PRIYO CODEX.on('intent', (it) => { /* {action, type, text?, url?, path?, title?, data?, from: {id, name}} */ });
-PRIYO CODEX.intent.current   // the last one received
+PriyoCodex.on('intent', (it) => { /* {action, type, text?, url?, path?, title?, data?, from: {id, name}} */ });
+PriyoCodex.intent.current   // the last one received
 ```
 A file goes along as a one-day read grant for that file only: copy it into your `data/` if you keep it. Android's
 share sheet has "Mini app" too: what's shared there arrives the same way (files copied into `data/inbox/`).
-Links `antigem-miniapp://app/<id>/<path>?a=1` open the app and arrive as `{action: "view", path, params, url}`.
+Links `pskcodx-miniapp://app/<id>/<path>?a=1` open the app and arrive as `{action: "view", path, params, url}`.
 
 ## Notifications
 
 Native Android notifications, as an installed app has them. The same `id` updates a notification in place.
 
 ```js
-await PRIYO CODEX.notify.channel({ id: 'timer', name: 'Running timer', importance: 'low', sound: false });
-await PRIYO CODEX.notify.show({
+await PriyoCodex.notify.channel({ id: 'timer', name: 'Running timer', importance: 'low', sound: false });
+await PriyoCodex.notify.show({
   id: 'timer', channel: 'timer', ongoing: true, color: '#C62828',
   title: 'Focus', body: 'Ends at 14:25',
   countdown: endTime,                        // the system ticks it: no updates needed
   actions: [{ id: 'pause', title: 'Pause', open: false }, { id: 'skip', title: 'Skip', open: false }],
 });
-PRIYO CODEX.on('notification', (e) => { if (e.action === 'pause') pause(); });
+PriyoCodex.on('notification', (e) => { if (e.action === 'pause') pause(); });
 ```
 
 | Option | Meaning |
@@ -331,7 +331,7 @@ PRIYO CODEX.on('notification', (e) => { if (e.action === 'pause') pause(); });
 | `group`, `groupSummary` | Bundle the app's notifications together. Without a group each notification stands alone (never mixed with other apps') |
 | `number` | Badge count |
 | `timeout` | Remove after this many ms |
-| `actions` | Up to 3 buttons `{id, title, open?, reply?}`. `open: false` doesn't open the app: the event goes to the app if it is on screen, else to its background script (`PRIYO CODEX.background.on('notification', task => task.data)`), else when it opens. `reply: {placeholder}` adds a text box; the text comes as `e.reply` |
+| `actions` | Up to 3 buttons `{id, title, open?, reply?}`. `open: false` doesn't open the app: the event goes to the app if it is on screen, else to its background script (`PriyoCodex.background.on('notification', task => task.data)`), else when it opens. `reply: {placeholder}` adds a text box; the text comes as `e.reply` |
 | `tapAction` | Event action for a tap on the notification (default `"tap"`); a tap opens the app |
 
 Events: `{id, action, reply?, queued?}`. `action` is `"tap"`, `"dismiss"` (swiped away) or a button id. `queued: true`
@@ -346,16 +346,16 @@ Like a native app, a mini app can do work while it is closed: check something on
 2. In `background.js` (it runs in an invisible page with the full SDK: fetch, IndexedDB, localStorage, files,
    cookies, notifications; no UI, no dialogs):
    ```js
-   PRIYO CODEX.background.on('sync', async (task) => {      // task: {name, reason: "schedule"|"alarm"|"manual", runId}
+   PriyoCodex.background.on('sync', async (task) => {      // task: {name, reason: "schedule"|"alarm"|"manual", runId}
      const items = await (await fetch('https://api.example.com/new')).json();
-     if (items.length) await PRIYO CODEX.notify.show({ title: `${items.length} new`, tag: 'sync' });
+     if (items.length) await PriyoCodex.notify.show({ title: `${items.length} new`, tag: 'sync' });
    });
    ```
 3. From the app (calling it on every start is fine, the schedule is kept):
    ```js
-   await PRIYO CODEX.permissions.request('background');
-   await PRIYO CODEX.background.register('sync', { every: '1h', network: 'any' });   // flexible, battery friendly
-   await PRIYO CODEX.background.register('digest', { at: '07:30', repeat: 'daily' }); // exact time
+   await PriyoCodex.permissions.request('background');
+   await PriyoCodex.background.register('sync', { every: '1h', network: 'any' });   // flexible, battery friendly
+   await PriyoCodex.background.register('digest', { at: '07:30', repeat: 'daily' }); // exact time
    ```
    Options: `every` (≥ 15 min, periodic), `delay` (once), `at` + `repeat` (exact, same rules as reminders), and for
    `every`/`delay`: `network` (`"any"` or `"unmetered"`), `charging`, `batteryNotLow`.
@@ -390,12 +390,12 @@ console log. Force-stopping PRIYO CODEX stops everything until it is opened agai
   permissions, then Open / Done. Updates go the same way. In PRIYO CODEX: Mini Apps → install icon → "Install from a file"
   or "Install from a link" (https:// only, e.g. a GitHub release asset). An installed app's App info → "Share app" sends
   the exact package it was installed from, still with the developer's signature.
-- Hosting packages: serve them as `application/vnd.antigem.agapp` (or `application/octet-stream`) with the `.agapp`
+- Hosting packages: serve them as `application/vnd.pskcodx.agapp` (or `application/octet-stream`) with the `.agapp`
   name, so phones open them in PRIYO CODEX.
 
 ## UI kit
 
-Add `<link rel="stylesheet" href="/_antigem/ui.css">` for Material 3 components that follow the user's PRIYO CODEX theme
+Add `<link rel="stylesheet" href="/_pskcodx/ui.css">` for Material 3 components that follow the user's PRIYO CODEX theme
 (light and dark) automatically. Its main classes:
 
 - **Layout:** `ag-page`, `ag-appbar` (`ag-large` for a big title that shrinks while scrolling), `ag-appbar-title`,
@@ -445,9 +445,9 @@ color in kit components, set `--ag-accent` and `--ag-on-accent`.
 
 - **Hot reload:** saving any file in the app folder reloads every open page of the app within about 100 ms. Edits to
   only `.css` files hot-swap the stylesheets without a reload, so state is kept. Storage persists across reloads.
-- **Logs:** `~/.antigem/mini-apps/<app id>/console.log` (`tail -f` it while testing), or the native console
-  (`PRIYO CODEX.dev.console()`).
-- **Data:** `~/.antigem/mini-apps/<app id>/` holds `kv.db` (localStorage + PRIYO CODEX.storage, SQLite), `idb.db`
+- **Logs:** `~/.pskcodx/mini-apps/<app id>/console.log` (`tail -f` it while testing), or the native console
+  (`PriyoCodex.dev.console()`).
+- **Data:** `~/.pskcodx/mini-apps/<app id>/` holds `kv.db` (localStorage + PriyoCodex.storage, SQLite), `idb.db`
   (IndexedDB), `cookies.db` (the cookie jar) and `files/` (the app's `data/` folder). Reminders and background tasks
   are kept by PRIYO CODEX itself (not in this folder) and survive reboots.
 
@@ -457,10 +457,10 @@ color in kit components, set `--ag-accent` and `--ag-on-accent`.
    small libraries into the app folder instead.
 2. **Use the theme variables** (or the UI kit) for every color, so the app matches PRIYO CODEX in light and dark.
    Never hard-code white or black backgrounds.
-3. **Use `PRIYO CODEX.ui`** for dialogs, sheets, pickers and toasts, and `PRIYO CODEX.device.haptic` on important taps.
+3. **Use `PriyoCodex.ui`** for dialogs, sheets, pickers and toasts, and `PriyoCodex.device.haptic` on important taps.
    That's what makes it feel native.
-4. **Handle back:** register `PRIYO CODEX.onBack` to close in-page panels and to return to the first tab before the app
+4. **Handle back:** register `PriyoCodex.onBack` to close in-page panels and to return to the first tab before the app
    closes.
 5. **Declare the fewest permissions,** and handle `NotAllowedError` with a friendly message.
-6. **Test with `PRIYO CODEX.dev.console()`** or the log file. Fix every error before calling the app done.
+6. **Test with `PriyoCodex.dev.console()`** or the log file. Fix every error before calling the app done.
 7. **Keep `id` stable;** bump `version` when you change the app.

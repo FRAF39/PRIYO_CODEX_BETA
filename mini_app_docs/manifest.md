@@ -79,8 +79,8 @@ A manifest that is not valid JSON, or whose `id` or `shared_id` breaks the rules
 
 - Must match `^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`. Leading and trailing spaces are removed first.
 - Error when it doesn't: `"id" must be letters, digits, '.', '_' or '-' (got "…")`.
-- Use reverse-domain style (`com.yourname.app`). The id is the app's identity: its data folder (`~/.antigem/mini-apps/<id>/`), its permissions, reminders, background tasks and its Recents card all hang on it. **Don't change it later**: a new id is a new app with empty data.
-- Each app is served at its own origin, made from the id: lower-cased, every run of characters other than `a-z` and `0-9` turned into `-`, then `.antigem.invalid`. `com.example.notes` → `https://com-example-notes.antigem.invalid`. Ids longer than 50 characters after this are shortened to 40 characters plus a hash.
+- Use reverse-domain style (`com.yourname.app`). The id is the app's identity: its data folder (`~/.pskcodx/mini-apps/<id>/`), its permissions, reminders, background tasks and its Recents card all hang on it. **Don't change it later**: a new id is a new app with empty data.
+- Each app is served at its own origin, made from the id: lower-cased, every run of characters other than `a-z` and `0-9` turned into `-`, then `.pskcodx.invalid`. `com.example.notes` → `https://com-example-notes.pskcodx.invalid`. Ids longer than 50 characters after this are shortened to 40 characters plus a hash.
 - Two development folders with the same id: the first folder in alphabetical order wins. The other doesn't run, and Mini Apps lists it in red: `~/mini-apps/<folder> isn't an app: its id <id> is already used by ~/mini-apps/<first folder>`.
 - An installed (signed) app owns its id: a development folder with the same id doesn't run, and Mini Apps shows `~/mini-apps/<folder> doesn't run: its id <id> belongs to an installed (signed) app`. A package can't take the id of an existing development app either ([signing-and-distribution.md](signing-and-distribution.md#install-and-update-rules)).
 
@@ -238,7 +238,7 @@ Entries that are ignored or look like a mistake don't stop the app: `"storage"` 
 | `{ "full": true }` | `storage:all`, access from `"access"` (default `readwrite`) |
 | `{ "full": "read" }` | `storage:all` with that access |
 | `{ "folders": [...] }` | one `storage:<path>` permission per folder |
-| `{ "pick": ... }` | allows `PRIYO CODEX.fs.pickFolder()` |
+| `{ "pick": ... }` | allows `PriyoCodex.fs.pickFolder()` |
 
 Folder entries:
 
@@ -298,7 +298,7 @@ or
 - The script that runs background tasks while the app is closed. It runs in an invisible page with the SDK ([background.md](background.md)).
 - The path is relative to the app folder; a leading `/` is removed. A path with a `..` part or a part starting with `.` is refused (as if missing).
 - `"type": "module"` loads it as an ES module.
-- Background tasks also need the `background` permission. Without a script, `PRIYO CODEX.background.run()` fails with `InvalidStateError` and scheduled runs are skipped with "The manifest has no background script".
+- Background tasks also need the `background` permission. Without a script, `PriyoCodex.background.run()` fails with `InvalidStateError` and scheduled runs are skipped with "The manifest has no background script".
 
 ## intents
 

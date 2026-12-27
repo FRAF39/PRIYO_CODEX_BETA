@@ -10,12 +10,12 @@ A finished mini app is shipped as a signed package, an `.agapp` file, and instal
 | Code lives in | `~/mini-apps/<folder>/` (editable) | PRIYO CODEX's private storage (read-only, outside the home folder) |
 | Signed | No | Yes, by the developer's key |
 | Label in Mini Apps | `DEV · <version>` | `<version>` (or `modified`) |
-| Hot reload, developer bubble | Yes | No |
+| Hot reload, floating developer menu | Hot reload on, menu optional | No |
 | Runs | Only with Developer mode on | Always (unless modified) |
 | App info | **Export signed package** | **Uninstall**, **Share app** |
 | Removed by | Deleting its folder | **Uninstall** |
 
-Data is stored the same way for both, in `~/.antigem/mini-apps/<id>/`.
+Data is stored the same way for both, in `~/.pskcodx/mini-apps/<id>/`.
 
 There is no way to turn a development app into an installed app without signing it: the installer only accepts signed packages.
 
@@ -37,7 +37,7 @@ So back the key up:
 
 1. Mini Apps → key icon → **Back up now** (or **Back up again**).
 2. Choose a password (at least 8 characters) and type it twice. It is typed only on the phone.
-3. Tap **Back up**. PRIYO CODEX saves a password-protected `.agkey` file to the phone's public **`Download/PRIYO CODEX/`** folder, named like `antigem-key-<name>-<8 hex>.agkey`. That folder stays when PRIYO CODEX is uninstalled.
+3. Tap **Back up**. PRIYO CODEX saves a password-protected `.agkey` file to the phone's public **`Download/PRIYO CODEX/`** folder, named like `pskcodx-key-<name>-<8 hex>.agkey`. That folder stays when PRIYO CODEX is uninstalled.
 4. The share sheet opens: also keep a copy somewhere else (Drive, email to yourself, a USB stick). "Keep a second copy somewhere safe too."
 
 Right after **Create**, PRIYO CODEX asks to back up the new key (**Back up your new key**). **Later** skips it, and until the key is backed up the Mini Apps screen shows a warning card, **Your developer key isn't backed up** ("If it's lost, the apps you signed can never be updated."), with a **Back up** button. The Developer key dialog shows "Backed up <date>" and the file's path once it is done.
@@ -174,13 +174,13 @@ App info of an installed app → **Share app** sends the exact package it was in
 
 ## Hosting packages
 
-- Serve `.agapp` files with the MIME type `application/vnd.antigem.agapp` (or `application/octet-stream`) and a file name ending in `.agapp`, so phones open them with PRIYO CODEX's installer.
+- Serve `.agapp` files with the MIME type `application/vnd.pskcodx.agapp` (or `application/octet-stream`) and a file name ending in `.agapp`, so phones open them with PRIYO CODEX's installer.
 - Use https. A GitHub release asset works: users paste its download link in **Install from a link**, or download it and tap it.
 - Keep each file under 100 MB.
 
 ## Developer mode
 
-Mini Apps → `</>` (**Developer mode**). It is on by default in the beta.
+Mini Apps → `</>` → **Developer mode**. It is on by default in the beta. **Floating developer menu** is a separate switch, off by default.
 
 - **On:** "Developer mode on: development apps run, with developer tools".
 - **Off:** "Developer mode off: only installed (signed) apps run". Development apps are dimmed in the grid and open to a screen saying "<App> is a development app (unsigned, from ~/mini-apps). Development apps only run with Developer mode on (Mini Apps → </>)." Their background tasks are skipped and they are not offered as intent targets.
@@ -190,7 +190,7 @@ Developer mode is not a way to ship apps: a development app runs only on a phone
 ## Uninstalling
 
 - **Installed apps:** App info → **Uninstall** → "The app and all its data (storage, files, reminders, background tasks, notifications) are removed." Its permissions, its kept package and its home-screen shortcut go too (the shortcut is disabled: "<App> was uninstalled").
-- **Development apps:** delete the folder in `~/mini-apps`. Its data stays in `~/.antigem/mini-apps/<id>/` until you use **Clear data** first, or until a package with the same id is installed (which starts clean). A deleted sample app stays deleted.
+- **Development apps:** delete the folder in `~/mini-apps`. Its data stays in `~/.pskcodx/mini-apps/<id>/` until you use **Clear data** first, or until a package with the same id is installed (which starts clean). A deleted sample app stays deleted.
 
 ## Where things are stored
 
@@ -199,8 +199,8 @@ Developer mode is not a way to ship apps: a development app runs only on a phone
 | Development apps | `~/mini-apps/<folder>/` |
 | Installed apps' code | PRIYO CODEX's private storage (`files/miniapps/installed/<id>/`, outside the home folder) |
 | Installed packages (for **Share app**) | PRIYO CODEX's private storage (`files/miniapps/packages/<id>.agapp`) |
-| Every app's data | `~/.antigem/mini-apps/<id>/` |
+| Every app's data | `~/.pskcodx/mini-apps/<id>/` |
 | Exported packages | `~/mini-apps-dist/<id>-<version>.agapp` |
 | Developer key | PRIYO CODEX's private settings, encrypted by Android Keystore |
-| Key backups | `Download/PRIYO CODEX/antigem-key-*.agkey` (public storage) |
+| Key backups | `Download/PRIYO CODEX/pskcodx-key-*.agkey` (public storage) |
 | PC signing tool | `~/mini-apps/tools/agapp.mjs` (updated with every PRIYO CODEX version) |

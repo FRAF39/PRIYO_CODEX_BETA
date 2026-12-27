@@ -50,7 +50,7 @@ Each folder with a `manifest.json` is one app. Write plain HTML, CSS and JavaScr
 <head>
   <meta charset="utf-8">
   <title>Tally</title>
-  <link rel="stylesheet" href="/_antigem/ui.css">
+  <link rel="stylesheet" href="/_pskcodx/ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -74,9 +74,9 @@ Each folder with a `manifest.json` is one app. Write plain HTML, CSS and JavaScr
 </html>
 ```
 
-- `/_antigem/ui.css` is PRIYO CODEX's UI kit: Material 3 components that follow the user's PRIYO CODEX theme, light and dark ([ui.md](ui.md)).
-- Don't add the SDK yourself. PRIYO CODEX puts `<script src="/_antigem/sdk.js">` at the top of `<head>` of every HTML page, so `window.PRIYO CODEX` exists before your scripts run. A viewport tag is added too when the page has none.
-- The app is served at its own origin, `https://com-example-tally.antigem.invalid/`, with the app folder as the root: `/style.css` is `tally/style.css`.
+- `/_pskcodx/ui.css` is PRIYO CODEX's UI kit: Material 3 components that follow the user's PRIYO CODEX theme, light and dark ([ui.md](ui.md)).
+- Don't add the SDK yourself. PRIYO CODEX puts `<script src="/_pskcodx/sdk.js">` at the top of `<head>` of every HTML page, so `window.PRIYO CODEX` exists before your scripts run. A viewport tag is added too when the page has none.
+- The app is served at its own origin, `https://com-example-tally.pskcodx.invalid/`, with the app folder as the root: `/style.css` is `tally/style.css`.
 
 ## 4. style.css
 
@@ -94,7 +94,7 @@ Use the theme variables (`--ag-primary`, `--ag-surface`, `--ag-on-surface`, …)
 const AG = window.PRIYO CODEX;
 const countEl = document.getElementById('count');
 
-// PRIYO CODEX.storage: native, synchronous, JSON values, survives restarts
+// PriyoCodex.storage: native, synchronous, JSON values, survives restarts
 let count = AG.storage.get('count', 0);
 render();
 
@@ -147,7 +147,7 @@ Edit any file and save. Every open page of the app reloads a moment later. Write
 
 ## 9. Console and developer tools
 
-A development app shows a small round **developer bubble** (`⋯`) that you can drag anywhere. Tap it for:
+In **Mini Apps → `</>`**, keep **Developer mode** on and enable **Floating developer menu**. The button is hidden by default. Return to a development app and drag the `</>` button to move it. Tap it for:
 
 | Item | Does |
 |---|---|
@@ -161,20 +161,20 @@ A development app shows a small round **developer bubble** (`⋯`) that you can 
 The same console is written to a file, for agents and for `tail -f`:
 
 ```bash
-tail -f ~/.antigem/mini-apps/com.example.tally/console.log
+tail -f ~/.pskcodx/mini-apps/com.example.tally/console.log
 ```
 
-Lines look like `14:03:22.418 ERROR Uncaught TypeError: … (/app.js:12)`. Blocked requests, 404s and permission errors are logged there too. From code: `PRIYO CODEX.dev.console()` opens the console, `PRIYO CODEX.dev.devtools()` opens Eruda.
+Lines look like `14:03:22.418 ERROR Uncaught TypeError: … (/app.js:12)`. Blocked requests, 404s and permission errors are logged there too. From code: `PriyoCodex.dev.console()` opens the console, `PriyoCodex.dev.devtools()` opens Eruda.
 
 ## 10. Reset the app's data
 
 App info → **Clear data** → "Its storage, databases, files and logs are deleted. The app itself stays." This also cancels its reminders, background tasks, notifications and cookies. Permissions are kept; **Reset permissions** forgets those.
 
-The data lives in `~/.antigem/mini-apps/<id>/`, outside the app folder, so editing the app never touches it:
+The data lives in `~/.pskcodx/mini-apps/<id>/`, outside the app folder, so editing the app never touches it:
 
 | File | Holds |
 |---|---|
-| `kv.db` | `localStorage` and `PRIYO CODEX.storage` |
+| `kv.db` | `localStorage` and `PriyoCodex.storage` |
 | `idb.db` | IndexedDB |
 | `cookies.db` | The app's cookie jar |
 | `files/` | The app's `data/` folder |
@@ -201,12 +201,12 @@ Saving the manifest reloads the app; `request()` shows the native prompt. See [n
 
 - [ ] **Offline first.** Don't load CDNs or web fonts unless the app truly needs the network and declares it. Bundle small libraries into the folder.
 - [ ] **Theme colors only.** Use the UI kit or the `--ag-*` variables for every color; test in light and dark. Never hard-code white or black backgrounds.
-- [ ] **Native UI.** Use `PRIYO CODEX.ui` for dialogs, sheets, pickers and toasts, and `PRIYO CODEX.device.haptic` on important taps.
-- [ ] **Handle back.** Register `PRIYO CODEX.onBack` to close in-page panels and go back to the first tab before the app closes.
+- [ ] **Native UI.** Use `PriyoCodex.ui` for dialogs, sheets, pickers and toasts, and `PriyoCodex.device.haptic` on important taps.
+- [ ] **Handle back.** Register `PriyoCodex.onBack` to close in-page panels and go back to the first tab before the app closes.
 - [ ] **Fewest permissions.** Declare only what you use, the narrowest hosts and folders, and handle `NotAllowedError` with a friendly message.
 - [ ] **No errors.** Test with the console or `console.log`, and fix every error before calling the app done.
 - [ ] **Stable id, growing version.** Never change `id`; bump `version` with every change you ship.
-- [ ] **Don't include `/_antigem/sdk.js`** yourself, and use relative paths for your own files.
+- [ ] **Don't include `/_pskcodx/sdk.js`** yourself, and use relative paths for your own files.
 
 ## The dev loop with the Mini App Developer MCP
 

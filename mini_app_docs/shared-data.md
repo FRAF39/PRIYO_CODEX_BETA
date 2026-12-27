@@ -33,11 +33,11 @@ This applies to updates too: an update can't move an app into a group signed by 
 
 ## What is shared
 
-Only each app's `data/` folder (on disk: `~/.antigem/mini-apps/<id>/files/`). Everything else stays per app:
+Only each app's `data/` folder (on disk: `~/.pskcodx/mini-apps/<id>/files/`). Everything else stays per app:
 
 | Shared | Not shared |
 |---|---|
-| `data/` files, read and write | `PRIYO CODEX.storage`, `localStorage`, `sessionStorage` |
+| `data/` files, read and write | `PriyoCodex.storage`, `localStorage`, `sessionStorage` |
 | | IndexedDB |
 | | Cookies |
 | | Permissions, picked folders, reminders, background tasks, notifications |
@@ -50,24 +50,24 @@ Each app still uses `data/…` for its own folder. The other apps' folders are `
 
 ```js
 // in com.you.tasks
-await PRIYO CODEX.fs.write('app:com.you.notes/inbox/todo.txt', 'Buy milk');
-const items = await PRIYO CODEX.fs.list('app:com.you.notes/inbox');
-const text = await PRIYO CODEX.fs.read('app:com.you.notes/inbox/todo.txt');
+await PriyoCodex.fs.write('app:com.you.notes/inbox/todo.txt', 'Buy milk');
+const items = await PriyoCodex.fs.list('app:com.you.notes/inbox');
+const text = await PriyoCodex.fs.read('app:com.you.notes/inbox/todo.txt');
 ```
 
 - `app:<own id>/…` is the same as `data/…`.
 - The other app must be present on the phone (installed, or a development folder). Until then, and for any app outside the group, the path is refused with `NotAllowedError` (`app:<id>/… is protected`).
 - The other app is checked on disk on every access. If it is deleted, uninstalled, or its manifest no longer has the same `id` and `shared_id`, its folder can't be reached from that moment on.
 - The root of another app's `data/` folder can't be deleted or moved as a whole; its contents can.
-- `PRIYO CODEX.fs.url('app:<id>/photo.jpg')` works like any other readable path (for `<img>`, `<video>`, `fetch`).
-- `app:<id>/…` paths also work in `PRIYO CODEX.ui.viewMedia` items and in notification images (`icon`, `smallIcon`, `image`).
+- `PriyoCodex.fs.url('app:<id>/photo.jpg')` works like any other readable path (for `<img>`, `<video>`, `fetch`).
+- `app:<id>/…` paths also work in `PriyoCodex.ui.viewMedia` items and in notification images (`icon`, `smallIcon`, `image`).
 
 ## Finding the group
 
-`PRIYO CODEX.fs.folders()` lists the group's folders with `source: "shared"`:
+`PriyoCodex.fs.folders()` lists the group's folders with `source: "shared"`:
 
 ```js
-const shared = (await PRIYO CODEX.fs.folders()).filter(f => f.source === 'shared');
+const shared = (await PriyoCodex.fs.folders()).filter(f => f.source === 'shared');
 // [{ path: 'app:com.you.notes', access: 'readwrite', source: 'shared', app: { id: 'com.you.notes', name: 'Notes' } }]
 ```
 
@@ -80,21 +80,21 @@ Notes collects items, Tasks drops new ones into Notes' inbox.
 ```js
 // Tasks: send a task to Notes, if Notes is installed
 async function sendToNotes(title) {
-  const notes = (await PRIYO CODEX.fs.folders()).find(f => f.source === 'shared' && f.app.id === 'com.you.notes');
-  if (!notes) return PRIYO CODEX.ui.toast('Install Notes to send tasks there');
-  await PRIYO CODEX.fs.writeJSON(`app:com.you.notes/inbox/${Date.now()}.json`, { title, from: 'tasks' });
+  const notes = (await PriyoCodex.fs.folders()).find(f => f.source === 'shared' && f.app.id === 'com.you.notes');
+  if (!notes) return PriyoCodex.ui.toast('Install Notes to send tasks there');
+  await PriyoCodex.fs.writeJSON(`app:com.you.notes/inbox/${Date.now()}.json`, { title, from: 'tasks' });
 }
 ```
 
 ```js
 // Notes: read its own inbox (the same folder, seen from inside)
 async function readInbox() {
-  if (!(await PRIYO CODEX.fs.exists('data/inbox'))) return;   // list() fails on a missing folder
-  const files = await PRIYO CODEX.fs.list('data/inbox');
+  if (!(await PriyoCodex.fs.exists('data/inbox'))) return;   // list() fails on a missing folder
+  const files = await PriyoCodex.fs.list('data/inbox');
   for (const f of files.filter(f => f.type === 'file')) {
-    const item = await PRIYO CODEX.fs.readJSON(f.path);
+    const item = await PriyoCodex.fs.readJSON(f.path);
     addNote(item.title);
-    await PRIYO CODEX.fs.delete(f.path);
+    await PriyoCodex.fs.delete(f.path);
   }
 }
 ```

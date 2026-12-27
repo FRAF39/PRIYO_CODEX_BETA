@@ -9,7 +9,7 @@ package main
 import (
 	"os"
 
-	"antigem/netcap/cli"
+	"pskcodx/netcap/cli"
 )
 
 func main() { os.Exit(cli.Run(os.Args[1:])) }

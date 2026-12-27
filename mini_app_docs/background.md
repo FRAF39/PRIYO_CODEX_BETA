@@ -8,7 +8,7 @@ per app per day, 60 seconds each, one at a time across all apps. Background task
 script and the `background` permission.
 
 For a notification at a fixed time with no code to run, use a reminder instead
-([`PRIYO CODEX.notify.schedule`](notifications.md#reminders)): it needs no background permission and has no daily limit.
+([`PriyoCodex.notify.schedule`](notifications.md#reminders)): it needs no background permission and has no daily limit.
 
 ## Setup
 
@@ -27,9 +27,9 @@ For a notification at a fixed time with no code to run, use a reminder instead
 2. In `background.js`, register a handler for each task, at the top level of the script:
 
    ```js
-   PRIYO CODEX.background.on('sync', async (task) => {
+   PriyoCodex.background.on('sync', async (task) => {
      const items = await (await fetch('https://api.example.com/new')).json();
-     if (items.length) await PRIYO CODEX.notify.show({ id: 'sync', title: `${items.length} new items` });
+     if (items.length) await PriyoCodex.notify.show({ id: 'sync', title: `${items.length} new items` });
    });
    ```
 
@@ -37,8 +37,8 @@ For a notification at a fixed time with no code to run, use a reminder instead
    task keeps its timing.
 
    ```js
-   if (await PRIYO CODEX.permissions.request('background') === 'granted') {
-     await PRIYO CODEX.background.register('sync', { every: '1h', network: 'any' });
+   if (await PriyoCodex.permissions.request('background') === 'granted') {
+     await PriyoCodex.background.register('sync', { every: '1h', network: 'any' });
    }
    ```
 
@@ -74,10 +74,10 @@ Conditions, for `every` and `delay` only (an `at` task runs at its time regardle
 | `batteryNotLow` | boolean | `false` | Wait while the battery is low |
 
 ```js
-await PRIYO CODEX.background.register('rain-check', { every: '1h', network: 'any' });
-await PRIYO CODEX.background.register('digest', { at: '07:30', repeat: 'daily' });
-await PRIYO CODEX.background.register('cleanup', { delay: '10m' });
-await PRIYO CODEX.background.register('backup', { every: '1d', network: 'unmetered', charging: true });
+await PriyoCodex.background.register('rain-check', { every: '1h', network: 'any' });
+await PriyoCodex.background.register('digest', { at: '07:30', repeat: 'daily' });
+await PriyoCodex.background.register('cleanup', { delay: '10m' });
+await PriyoCodex.background.register('backup', { every: '1d', network: 'unmetered', charging: true });
 ```
 
 Registering a task name again replaces its options. Re-registering an `every` task with the same kind of schedule
@@ -87,12 +87,12 @@ starts its delay over.
 ## The handler
 
 ```js
-PRIYO CODEX.background.on('hn-digest', async (task) => {
+PriyoCodex.background.on('hn-digest', async (task) => {
   // task = {name, reason, runId, data}
   const [topId] = await (await fetch('https://hacker-news.firebaseio.com/v0/topstories.json')).json();
   if (localStorage.getItem('hn.top') === String(topId)) return;
   localStorage.setItem('hn.top', String(topId));
-  await PRIYO CODEX.notify.show({ id: 'hn', title: 'New #1 on Hacker News' });
+  await PriyoCodex.notify.show({ id: 'hn', title: 'New #1 on Hacker News' });
   console.log(`hn-digest (${task.reason}): ${topId}`);
 });
 ```
@@ -120,7 +120,7 @@ background script with the task name `notification` (when the app has a backgrou
 permission). The event is in `task.data`:
 
 ```js
-PRIYO CODEX.background.on('notification', async (task) => {
+PriyoCodex.background.on('notification', async (task) => {
   const e = task.data;                     // {id, action, reply?}
   if (e.id === 'timer' && e.action === 'pause') await pauseTimerFromStoredState();
   if (e.reply) localStorage.setItem('lastReply', e.reply);
@@ -140,16 +140,16 @@ same permissions as the app's pages.
 
 | Works | Doesn't |
 |---|---|
-| `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` | Dialogs: `PRIYO CODEX.ui.alert/confirm/prompt/sheet/pickDate/pickTime/viewMedia` reject with `NotSupportedError` |
-| `localStorage`, `sessionStorage`, `PRIYO CODEX.storage`, IndexedDB | `PRIYO CODEX.fs.pick`, `PRIYO CODEX.fs.pickFolder` (`NotSupportedError`) |
-| `PRIYO CODEX.fs` (read and write), `PRIYO CODEX.cookies` | `PRIYO CODEX.nav.push`, `PRIYO CODEX.device.share`, `PRIYO CODEX.device.openUrl`, `PRIYO CODEX.intent.send` (`NotSupportedError`) |
-| `PRIYO CODEX.notify` (show, schedule, …) | `PRIYO CODEX.permissions.request` shows no prompt; it returns the current state |
-| `PRIYO CODEX.mcp`, `PRIYO CODEX.thread`, Web Workers | `PRIYO CODEX.ui.toast` and `PRIYO CODEX.ui.statusBar` do nothing |
-| `PRIYO CODEX.background.register/list/cancel/run` | `alert()` returns at once, `confirm()` returns `false` and `prompt()` returns `null`, with a warning in the console |
-| `PRIYO CODEX.device.copy/info/status`, `console.*` | `resume`, `pause`, `network`, `battery` events are not sent |
+| `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` | Dialogs: `PriyoCodex.ui.alert/confirm/prompt/sheet/pickDate/pickTime/viewMedia` reject with `NotSupportedError` |
+| `localStorage`, `sessionStorage`, `PriyoCodex.storage`, IndexedDB | `PriyoCodex.fs.pick`, `PriyoCodex.fs.pickFolder` (`NotSupportedError`) |
+| `PriyoCodex.fs` (read and write), `PriyoCodex.cookies` | `PriyoCodex.nav.push`, `PriyoCodex.device.share`, `PriyoCodex.device.openUrl`, `PriyoCodex.intent.send` (`NotSupportedError`) |
+| `PriyoCodex.notify` (show, schedule, …) | `PriyoCodex.permissions.request` shows no prompt; it returns the current state |
+| `PriyoCodex.mcp`, `PriyoCodex.thread`, Web Workers | `PriyoCodex.ui.toast` and `PriyoCodex.ui.statusBar` do nothing |
+| `PriyoCodex.background.register/list/cancel/run` | `alert()` returns at once, `confirm()` returns `false` and `prompt()` returns `null`, with a warning in the console |
+| `PriyoCodex.device.copy/info/status`, `console.*` | `resume`, `pause`, `network`, `battery` events are not sent |
 
-`localStorage` and `PRIYO CODEX.storage` changes made here reach open pages of the app as `storage` events, as usual.
-`PRIYO CODEX.page.background` and `PRIYO CODEX.background.isBackground` are `true`.
+`localStorage` and `PriyoCodex.storage` changes made here reach open pages of the app as `storage` events, as usual.
+`PriyoCodex.page.background` and `PriyoCodex.background.isBackground` are `true`.
 
 ## Limits
 
@@ -176,7 +176,7 @@ stops all scheduled work until PRIYO CODEX is opened again.
 
 ## Seeing what happened
 
-- `PRIYO CODEX.background.list()` returns each task with its `lastRun`.
+- `PriyoCodex.background.list()` returns each task with its `lastRun`.
 - App info → Background lists the tasks, their last run (time, status, duration, error), how many of the 48 daily
   runs were used, and a "Run now" button.
 - Every run writes a line to the app's console log, like `Background task "sync" (schedule) finished in 812 ms`

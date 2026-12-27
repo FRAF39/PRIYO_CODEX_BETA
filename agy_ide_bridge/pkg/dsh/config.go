@@ -18,7 +18,7 @@ import (
 //	versions/<version>/      `pnpm add @deepseek-ai/dsh@<version>` folder (only one version is kept)
 //	versions/.<v>.partial/   an install in progress, renamed into place only when it is complete and checked
 //	current -> versions/<v>  the version in use
-//	antigem/                 files the bridge writes for dsh: preload with the Android fixes, install check,
+//	pskcodx/                 files the bridge writes for dsh: preload with the Android fixes, install check,
 //	                         companion plugin, profile patch, control socket
 //	pnpm-store/, pnpm-cache/ pnpm's package store and metadata cache while installing (deleted afterwards)
 //	npm-cache/               npm's cache of installs made before pnpm (deleted on the next install)
@@ -29,16 +29,16 @@ func (l layout) versionsDir() string        { return filepath.Join(l.root, "vers
 func (l layout) versionDir(v string) string { return filepath.Join(l.root, "versions", v) }
 func (l layout) stageDir(v string) string   { return filepath.Join(l.root, "versions", "."+v+".partial") }
 func (l layout) current() string            { return filepath.Join(l.root, "current") }
-func (l layout) rtDir() string              { return filepath.Join(l.root, "antigem") }
+func (l layout) rtDir() string              { return filepath.Join(l.root, "pskcodx") }
 func (l layout) npmCache() string           { return filepath.Join(l.root, "npm-cache") }
 func (l layout) pnpmStore() string          { return filepath.Join(l.root, "pnpm-store") }
 func (l layout) pnpmCache() string          { return filepath.Join(l.root, "pnpm-cache") }
 func (l layout) preload() string            { return filepath.Join(l.rtDir(), "preload.cjs") }
-func (l layout) checkScript() string        { return filepath.Join(l.rtDir(), "antigem-check.cjs") }
+func (l layout) checkScript() string        { return filepath.Join(l.rtDir(), "pskcodx-check.cjs") }
 func (l layout) configFile() string         { return filepath.Join(l.root, "config.json") }
 func (l layout) metaFile() string           { return filepath.Join(l.root, "meta.json") }
-func (l layout) patchFile() string          { return filepath.Join(l.rtDir(), "antigem.patch.yml") }
-func (l layout) pluginFile() string         { return filepath.Join(l.rtDir(), "antigem-dsh-control.mjs") }
+func (l layout) patchFile() string          { return filepath.Join(l.rtDir(), "pskcodx.patch.yml") }
+func (l layout) pluginFile() string         { return filepath.Join(l.rtDir(), "pskcodx-dsh-control.mjs") }
 func (l layout) controlSocket() string      { return filepath.Join(l.rtDir(), "ctl.sock") }
 
 // binJS is dsh's CLI entry inside a version folder.
@@ -99,7 +99,7 @@ type Provider struct {
 
 // Providers is what the app offers. Model lists come from the running dsh (GET /models). Not here: pi-ai routes that
 // need more than a key (Azure, Bedrock, Vertex, Cloudflare's account id, GitHub Copilot's and Codex's sign-in).
-var Providers = []Provider{
+var Providers = hideProviders([]Provider{
 	{ID: "deepseek-official", Name: "DeepSeek", Env: "DEEPSEEK_API_KEY", DefaultModel: "deepseek-flash", KeyURL: "https://platform.deepseek.com/api_keys"},
 	{ID: "openrouter", Name: "OpenRouter", Env: "OPENROUTER_API_KEY", DefaultModel: "deepseek/deepseek-v4-flash", KeyURL: "https://openrouter.ai/keys"},
 	{ID: "openai", Name: "OpenAI", Env: "OPENAI_API_KEY", KeyURL: "https://platform.openai.com/api-keys"},
@@ -124,7 +124,7 @@ var Providers = []Provider{
 	{ID: "vercel-ai-gateway", Name: "Vercel AI Gateway", Env: "AI_GATEWAY_API_KEY"},
 	{ID: "opencode", Name: "OpenCode Zen", Env: "OPENCODE_API_KEY"},
 	{ID: "xiaomi", Name: "Xiaomi MiMo", Env: "XIAOMI_API_KEY"},
-}
+})
 
 func providerByID(id string) *Provider {
 	for i := range Providers {
@@ -180,7 +180,7 @@ type CustomModel struct {
 
 // customKeyEnv is the variable a custom provider's key reaches dsh through.
 func customKeyEnv(id string) string {
-	return "ANTIGEM_DSH_KEY_" + strings.ToUpper(strings.ReplaceAll(id, "-", "_"))
+	return "PSKCODEX_DSH_KEY_" + strings.ToUpper(strings.ReplaceAll(id, "-", "_"))
 }
 
 // noKeyValue stands in for the key of a custom provider saved without one (a local server): pi-ai's clients need some
@@ -599,4 +599,17 @@ func publicConfig(c Config) map[string]interface{} {
 		"web_port":          c.WebPort,
 		"providers":         Providers,
 	}
+}
+
+// hiddenProviderIDs: providers kept in the list but not shown (Hugging Face: nothing is uploaded there yet).
+var hiddenProviderIDs = map[string]bool{"huggingface": true}
+
+func hideProviders(all []Provider) []Provider {
+	out := make([]Provider, 0, len(all))
+	for _, p := range all {
+		if !hiddenProviderIDs[p.ID] {
+			out = append(out, p)
+		}
+	}
+	return out
 }

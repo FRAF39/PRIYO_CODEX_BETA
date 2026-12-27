@@ -261,21 +261,21 @@ func cleanPrompt(s string) string {
 
 // The app's own hidden parts of a prompt (attached files, plugin guides, global context) never belong in a title.
 var (
-	expansionRe     = regexp.MustCompile(`(?s)<antigem-expansion command="([^"]*)">.*?</antigem-expansion>`)
+	expansionRe     = regexp.MustCompile(`(?s)<pskcodx-expansion command="([^"]*)">.*?</pskcodx-expansion>`)
 	attachedFilesRe = regexp.MustCompile(`(?s)<attached-files>.*?</attached-files>`)
 )
 
 // stripAppBlocks keeps only what the user typed: an expanded command shows as the command (a hidden block as nothing),
 // and a block cut off before its end tag is dropped from where it starts.
 func stripAppBlocks(s string) string {
-	if !strings.Contains(s, "<antigem-expansion") && !strings.Contains(s, "<attached-files>") {
+	if !strings.Contains(s, "<pskcodx-expansion") && !strings.Contains(s, "<attached-files>") {
 		return s
 	}
 	s = expansionRe.ReplaceAllStringFunc(s, func(m string) string {
 		return html.UnescapeString(expansionRe.FindStringSubmatch(m)[1])
 	})
 	s = attachedFilesRe.ReplaceAllString(s, "")
-	for _, open := range []string{"<antigem-expansion", "<attached-files>"} {
+	for _, open := range []string{"<pskcodx-expansion", "<attached-files>"} {
 		if i := strings.Index(s, open); i >= 0 {
 			s = s[:i]
 		}
@@ -328,8 +328,9 @@ func (m *Manager) History(id string, maxBytes int64, cut *string) ([]json.RawMes
 // positions, and each() reads the entries one at a time, so a long chat (tool results, screenshots) is never held
 // in memory as a whole.
 type historyPlan struct {
-	path  string
-	lines []historySpan
+	path         string
+	lines        []historySpan
+	latestPrompt string
 	// prompts: indexes in lines of the user prompts (a turn starts at each), for paging (see tail)
 	prompts []int
 	// hasMore: tail left older entries out
@@ -516,6 +517,7 @@ func (m *Manager) planHistory(id string, maxBytes int64, cut *string) (*historyP
 	for _, id := range chainIDs {
 		if e := byUUID[id]; e.wanted {
 			if e.prompt {
+				plan.latestPrompt = id
 				plan.prompts = append(plan.prompts, len(plan.lines))
 			}
 			plan.lines = append(plan.lines, e.span)

@@ -124,7 +124,7 @@ func (m *Manager) install(ctx context.Context, j *installJob) error {
 		_ = os.RemoveAll(m.l.pnpmStore())
 		_ = os.RemoveAll(m.l.pnpmCache())
 	}()
-	if err := os.WriteFile(filepath.Join(stage, "package.json"), []byte(`{"name":"antigem-dsh","private":true}`+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(stage, "package.json"), []byte(`{"name":"pskcodx-dsh","private":true}`+"\n"), 0o644); err != nil {
 		return err
 	}
 	pkgs := []string{npmPackage + "@" + pinnedDshVersion}
@@ -208,16 +208,10 @@ func (m *Manager) ensureTermuxPackages(ctx context.Context, j *installJob) error
 		return nil
 	}
 	j.logf("Installing Termux packages: %s", strings.Join(need, ", "))
-	prefix := m.termuxPrefix()
-	bin := filepath.Join(prefix, "bin", "pkg")
-	if _, err := os.Stat(bin); err != nil {
-		bin = filepath.Join(prefix, "bin", "apt-get")
-		if err := m.runLogged(ctx, j, "", bin, "update"); err != nil {
-			return err
-		}
-	}
-	// installing an installed package upgrades it to the newest version
-	if err := m.runLogged(ctx, j, "", bin, append([]string{"install", "-y"}, need...)...); err != nil {
+	err := cliutil.InstallTermuxPackages(m.termuxPrefix(), func(bin string, args ...string) error {
+		return m.runLogged(ctx, j, "", bin, args...)
+	}, need...)
+	if err != nil {
 		return fmt.Errorf("installing %s failed: %w", strings.Join(need, ", "), err)
 	}
 	return nil
@@ -461,7 +455,7 @@ function isAllowedInternalId(moduleId) {
     return typeof moduleId === "string" && moduleId.startsWith("internal/");
 }
 function getBindingInfo() {
-    return Object.freeze({ mode: "js", product: "require-builtin", backend: "expose-internals", abi: process.versions.modules, bindingPath: __filename, bindingSource: "antigem" });
+    return Object.freeze({ mode: "js", product: "require-builtin", backend: "expose-internals", abi: process.versions.modules, bindingPath: __filename, bindingSource: "pskcodx" });
 }
 exports.requireBuiltin = requireBuiltin;
 exports.isAllowedInternalId = isAllowedInternalId;
@@ -668,7 +662,7 @@ func linkRipgrep(dir, rg string) error {
 
 // --- checking an install -------------------------------------------------------------------------
 
-// installChecks are the checks antigem-check.cjs runs, with what each one means for the user.
+// installChecks are the checks pskcodx-check.cjs runs, with what each one means for the user.
 var installChecks = []struct{ name, label string }{
 	{"node-internals", "Node internals"},
 	{"file-lock", "chat file lock"},

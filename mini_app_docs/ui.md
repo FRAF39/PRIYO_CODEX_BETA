@@ -2,7 +2,7 @@
 
 A mini app looks and behaves like a native Android app: each page is its own native screen with system back and
 slide transitions, dialogs and sheets are real Android dialogs, the status bar and Recents card take the app's color,
-and the page follows PRIYO CODEX's theme in light and dark. This page covers the optional UI kit (`/_antigem/ui.css`),
+and the page follows PRIYO CODEX's theme in light and dark. This page covers the optional UI kit (`/_pskcodx/ui.css`),
 theme colors, the status bar and splash, native dialogs, the media viewer, pages and the back button, and the small
 device helpers (haptics, clipboard, share, links, camera).
 
@@ -21,7 +21,7 @@ Everything else is up to you: plain CSS works, or use the UI kit below.
 ## The UI kit
 
 ```html
-<link rel="stylesheet" href="/_antigem/ui.css">
+<link rel="stylesheet" href="/_pskcodx/ui.css">
 ```
 
 `ui.css` is a small Material 3 style sheet built on the theme variables, so it follows the user's PRIYO CODEX theme in
@@ -66,7 +66,7 @@ inputs and `.ag-selectable`, and honors `prefers-reduced-motion`.
 | Text fields | `ag-field` > `ag-input` / `ag-textarea` + `ag-label`, `ag-helper` | Floating label: give the input `placeholder=" "` and put the `label` after it |
 | Controls | `input.ag-switch`, `input.ag-checkbox` (`ag-round` for a round one), `ag-segmented` (children selected with `is-selected`, `aria-pressed` or `aria-selected`) | Use on `<input type="checkbox">` |
 | Bottom navigation | `ag-navbar` > `ag-navbar-item` (`is-active` or `aria-selected="true"`) > `ag-navbar-icon` + `ag-navbar-label` | Fixed at the bottom |
-| In-page sheet | `ag-scrim` + `ag-sheet`, toggle `is-open` on both | For custom sheets; `PRIYO CODEX.ui.sheet` is the native one |
+| In-page sheet | `ag-scrim` + `ag-sheet`, toggle `is-open` on both | For custom sheets; `PriyoCodex.ui.sheet` is the native one |
 | Feedback | `ag-empty` (`ag-empty-icon`, `ag-empty-title`, `p`), `ag-progress` > `ag-progress-bar` (`style="--value: 40%"`), `ag-progress ag-indeterminate`, `ag-spinner` | |
 | Motion | `ag-enter` (slide up and fade in), `ag-fade` | |
 | Press effect | `ag-clickable` | Adds the press overlay to any element |
@@ -101,12 +101,12 @@ between light and dark.
   `--ag-surface-container`, `--ag-surface-container-high`, `--ag-surface-container-highest`, `--ag-outline`, `--ag-outline-variant`, `--ag-error`, `--ag-on-error`, `--ag-error-container`,
   `--ag-on-error-container`, `--ag-inverse-surface`, `--ag-inverse-on-surface`, `--ag-inverse-primary`. PRIYO CODEX's own
   tokens are there too, for example `--ag-success`, `--ag-warning`, `--ag-danger`, `--ag-info`,
-  `--ag-success-container`, `--ag-card`, `--ag-border`, `--ag-code-bg`. Read `PRIYO CODEX.theme.colors` for the full list.
+  `--ag-success-container`, `--ag-card`, `--ag-border`, `--ag-code-bg`. Read `PriyoCodex.theme.colors` for the full list.
 - `--ag-app-color`: the manifest's `theme_color`, or the theme's background when there is none.
 - `html[data-theme="dark"]` or `html[data-theme="light"]`, and `color-scheme` on `:root`.
 - `@media (prefers-color-scheme: dark)` matches PRIYO CODEX's mode, not just the system's.
-- `PRIYO CODEX.theme`: `{dark, colors, appColor}`. Colors are `#rrggbb`, or `rgba(r, g, b, a)` when transparent.
-- `PRIYO CODEX.on('theme', t => …)` fires after the variables changed, for anything drawn in JavaScript (canvas charts).
+- `PriyoCodex.theme`: `{dark, colors, appColor}`. Colors are `#rrggbb`, or `rgba(r, g, b, a)` when transparent.
+- `PriyoCodex.on('theme', t => …)` fires after the variables changed, for anything drawn in JavaScript (canvas charts).
 
 ```css
 body { background: var(--ag-background); color: var(--ag-on-background); }
@@ -114,8 +114,8 @@ body { background: var(--ag-background); color: var(--ag-on-background); }
 ```
 
 ```js
-function drawChart() { chart.setColors(PRIYO CODEX.theme.colors.primary, PRIYO CODEX.theme.colors.on_surface); }
-PRIYO CODEX.on('theme', drawChart);
+function drawChart() { chart.setColors(PriyoCodex.theme.colors.primary, PriyoCodex.theme.colors.on_surface); }
+PriyoCodex.on('theme', drawChart);
 ```
 
 Never hard-code white or black backgrounds: use the variables so the app works in both modes.
@@ -126,18 +126,18 @@ Never hard-code white or black backgrounds: use the variables so the app works i
   they use the theme's background. See [manifest](manifest.md).
 - The status bar and navigation bar are opaque (the page is not drawn behind them), so the keyboard resizes the page
   natively. The navigation bar always uses the theme's background.
-- `PRIYO CODEX.ui.statusBar({color})` changes the status bar of the current page's screen. `color` is a CSS color value
+- `PriyoCodex.ui.statusBar({color})` changes the status bar of the current page's screen. `color` is a CSS color value
   (`#hex`, `rgb()`, `hsl()`, a color name, or `var(--name)` / `var(--name, fallback)`, read from the page's CSS
   variables); transparency is dropped. A value that isn't a color resets the bar to the default color. The icons
   switch between light and dark automatically. Call it without a color to go back to the default. A pushed page
   starts with the default color.
 
 ```js
-PRIYO CODEX.ui.statusBar({ color: '#C62828' });
+PriyoCodex.ui.statusBar({ color: '#C62828' });
 
-PRIYO CODEX.ui.statusBar({ color: 'var(--ag-primary)' });
+PriyoCodex.ui.statusBar({ color: 'var(--ag-primary)' });
 
-PRIYO CODEX.ui.statusBar();   // back to theme_color / theme background
+PriyoCodex.ui.statusBar();   // back to theme_color / theme background
 ```
 
 - **Splash:** when the app starts, a native splash (the `theme_color` background, the icon, the app name, and a "DEV"
@@ -151,52 +151,52 @@ the background page.
 
 | Call | Options | Resolves |
 |---|---|---|
-| `PRIYO CODEX.ui.toast(text, {long?})` | `long`: show longer | nothing (no Promise) |
-| `PRIYO CODEX.ui.alert(x)` | `title`, `message`, `ok` (default `'OK'`) | `undefined` when closed |
-| `PRIYO CODEX.ui.confirm(x)` | `title`, `message`, `ok` (`'OK'`), `cancel` (`'Cancel'`), `destructive` (OK in the error color) | `true` / `false` (dismissing is `false`) |
-| `PRIYO CODEX.ui.prompt(x)` | `title`, `message`, `value` (initial text), `placeholder`, `ok`, `cancel` | the text, or `null` when cancelled. One line; the keyboard's Done key confirms |
-| `PRIYO CODEX.ui.sheet({title, items})` | `items: [{id, label, icon?, destructive?}]`; `icon` is short text, usually one emoji | the chosen `id`, or `null` |
-| `PRIYO CODEX.ui.pickDate({value?, title?})` | `value: 'YYYY-MM-DD'` (default today) | `'YYYY-MM-DD'` or `null` |
-| `PRIYO CODEX.ui.pickTime({value?})` | `value: 'HH:MM'` (default now) | `'HH:MM'` (24-hour) or `null`. The clock face follows the phone's 12/24-hour setting |
+| `PriyoCodex.ui.toast(text, {long?})` | `long`: show longer | nothing (no Promise) |
+| `PriyoCodex.ui.alert(x)` | `title`, `message`, `ok` (default `'OK'`) | `undefined` when closed |
+| `PriyoCodex.ui.confirm(x)` | `title`, `message`, `ok` (`'OK'`), `cancel` (`'Cancel'`), `destructive` (OK in the error color) | `true` / `false` (dismissing is `false`) |
+| `PriyoCodex.ui.prompt(x)` | `title`, `message`, `value` (initial text), `placeholder`, `ok`, `cancel` | the text, or `null` when cancelled. One line; the keyboard's Done key confirms |
+| `PriyoCodex.ui.sheet({title, items})` | `items: [{id, label, icon?, destructive?}]`; `icon` is short text, usually one emoji | the chosen `id`, or `null` |
+| `PriyoCodex.ui.pickDate({value?, title?})` | `value: 'YYYY-MM-DD'` (default today) | `'YYYY-MM-DD'` or `null` |
+| `PriyoCodex.ui.pickTime({value?})` | `value: 'HH:MM'` (default now) | `'HH:MM'` (24-hour) or `null`. The clock face follows the phone's 12/24-hour setting |
 
 ```js
-if (await PRIYO CODEX.ui.confirm({ title: 'Delete note?', message: note.title, ok: 'Delete', destructive: true })) remove(note);
+if (await PriyoCodex.ui.confirm({ title: 'Delete note?', message: note.title, ok: 'Delete', destructive: true })) remove(note);
 
-const name = await PRIYO CODEX.ui.prompt({ title: 'Rename', value: note.title, placeholder: 'Title' });
+const name = await PriyoCodex.ui.prompt({ title: 'Rename', value: note.title, placeholder: 'Title' });
 if (name !== null) rename(note, name);
 
-const choice = await PRIYO CODEX.ui.sheet({
+const choice = await PriyoCodex.ui.sheet({
   title: 'Photo',
   items: [{ id: 'share', label: 'Share' }, { id: 'edit', label: 'Edit' }, { id: 'delete', label: 'Delete', destructive: true }],
 });
 
-const day = await PRIYO CODEX.ui.pickDate({ value: '2026-12-24', title: 'Due date' });
-PRIYO CODEX.ui.toast('Saved');
+const day = await PriyoCodex.ui.pickDate({ value: '2026-12-24', title: 'Due date' });
+PriyoCodex.ui.toast('Saved');
 ```
 
 The standard `alert()`, `confirm()` and `prompt()` also show native dialogs (titled with the app name) and block the
-page's script like in a browser. Prefer `PRIYO CODEX.ui.*` in new code. If a second dialog opens while one is showing, the
+page's script like in a browser. Prefer `PriyoCodex.ui.*` in new code. If a second dialog opens while one is showing, the
 newest is shown and the older one comes back when it closes. In a background task nobody can answer them: `alert()`
 returns at once, `confirm()` returns `false` and `prompt()` returns `null`, with a warning in the console.
 
 ## Media viewer
 
-`PRIYO CODEX.ui.viewMedia()` opens a native full-screen viewer like a phone gallery: swipe between items, pinch or
+`PriyoCodex.ui.viewMedia()` opens a native full-screen viewer like a phone gallery: swipe between items, pinch or
 double-tap to zoom photos (HEIC too), videos in the system player with its controls, a share button, and close.
 
 ```js
 const items = photos.map((p) => ({ src: p.path, title: p.name, type: p.isVideo ? 'video' : 'image' }));
-const { index } = await PRIYO CODEX.ui.viewMedia({ items, index: 3 });   // resolves when the viewer closes
+const { index } = await PriyoCodex.ui.viewMedia({ items, index: 3 });   // resolves when the viewer closes
 scrollToPhoto(index);
 
-await PRIYO CODEX.ui.viewMedia(['data/a.jpg', 'https://example.com/b.jpg']);   // an array works too
+await PriyoCodex.ui.viewMedia(['data/a.jpg', 'https://example.com/b.jpg']);   // an array works too
 ```
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `items` | array, required | | Each item: a path or URL string, or `{src, type?, title?}`. Up to 5000 |
 | `index` | number | `0` | The item shown first |
-| item `src` | string | | `data/…`, `app:<id>/…`, `~/…` or `/…` (checked like [PRIYO CODEX.fs](files.md)), an `http(s)` URL (checked like the [network](network.md); a hostname that points to this phone needs the `localhost` permission), or any other string = a file of the app itself, relative to its folder (for an installed app, only if it matches the signature) |
+| item `src` | string | | `data/…`, `app:<id>/…`, `~/…` or `/…` (checked like [PriyoCodex.fs](files.md)), an `http(s)` URL (checked like the [network](network.md); a hostname that points to this phone needs the `localhost` permission), or any other string = a file of the app itself, relative to its folder (for an installed app, only if it matches the signature) |
 | item `type` | `'image'` \| `'video'` | from the extension | Video extensions: `mp4`, `m4v`, `webm`, `mov`, `3gp`, `mkv` |
 | item `title` | string | the file name | Shown at the top |
 
@@ -211,24 +211,24 @@ Every page is its own native screen (an Android activity) with its own WebView, 
 
 ```js
 // open item.html as a new screen that slides in
-PRIYO CODEX.nav.push('item.html', { id: 7, tags: ['a', 'b'] });
+PriyoCodex.nav.push('item.html', { id: 7, tags: ['a', 'b'] });
 
 // in item.html
-const id = Number(PRIYO CODEX.page.params.id);            // params are strings
-const tags = JSON.parse(PRIYO CODEX.page.params.tags);    // objects were JSON-encoded
-document.querySelector('#close').onclick = () => PRIYO CODEX.nav.back();
+const id = Number(PriyoCodex.page.params.id);            // params are strings
+const tags = JSON.parse(PriyoCodex.page.params.tags);    // objects were JSON-encoded
+document.querySelector('#close').onclick = () => PriyoCodex.nav.back();
 ```
 
 | Call | Meaning |
 |---|---|
-| `PRIYO CODEX.nav.push(path, params?)` | Opens `path` (relative to the app folder; a leading `/` or `./` is removed; empty = the entry page) as a new screen. `params` are added to the query string: strings and numbers as text, objects as JSON |
-| `PRIYO CODEX.nav.back()` | Closes this page. On the first page it sends the app to the background (like Home; it stays in Recents) |
-| `PRIYO CODEX.nav.close()` | Closes the whole app, all its pages, and removes it from Recents |
+| `PriyoCodex.nav.push(path, params?)` | Opens `path` (relative to the app folder; a leading `/` or `./` is removed; empty = the entry page) as a new screen. `params` are added to the query string: strings and numbers as text, objects as JSON |
+| `PriyoCodex.nav.back()` | Closes this page. On the first page it sends the app to the background (like Home; it stays in Recents) |
+| `PriyoCodex.nav.close()` | Closes the whole app, all its pages, and removes it from Recents |
 
-`PRIYO CODEX.page` describes the current page: `{id, path, params, root, background}`. `path` has no query string;
+`PriyoCodex.page` describes the current page: `{id, path, params, root, background}`. `path` has no query string;
 `params` holds the query string values as strings; `root` is `true` only on the first page.
 
-- Pages share `localStorage`, `PRIYO CODEX.storage`, IndexedDB and files. A page that comes back on screen after a
+- Pages share `localStorage`, `PriyoCodex.storage`, IndexedDB and files. A page that comes back on screen after a
   `pause` (back from a pushed page, another app, Home, the lock screen) gets a `resume` event: refresh what another
   page may have changed there. The first open sends no `resume`: that is the page's own load.
 - Inside one page, normal navigation also works (`<a href="other.html">`, `location.href`): it loads in the same
@@ -242,12 +242,12 @@ document.querySelector('#close').onclick = () => PRIYO CODEX.nav.back();
 The system back gesture or button is handled in this order:
 
 1. a full-screen video exits full screen;
-2. the page's `PRIYO CODEX.onBack` handlers, newest first, until one returns `true`;
+2. the page's `PriyoCodex.onBack` handlers, newest first, until one returns `true`;
 3. the page's own history (if it navigated inside the same screen);
 4. a pushed page closes; the first page sends the app to the background.
 
 ```js
-const remove = PRIYO CODEX.onBack(() => {
+const remove = PriyoCodex.onBack(() => {
   if (panel.classList.contains('is-open')) { closePanel(); return true; }   // handled
   if (currentTab !== 'home') { showTab('home'); return true; }
   return false;                                                             // let the app go back
@@ -261,21 +261,21 @@ The handler must return `true` synchronously. An `async` function returns a Prom
 
 | Call | Permission | Meaning |
 |---|---|---|
-| `PRIYO CODEX.device.haptic(kind?)` | none | A short vibration: `'light'` (default), `'medium'`, `'heavy'`, `'selection'`, `'success'`, `'warning'`, `'error'`. On Android 11+ `success` and `warning`/`error` use the system's confirm and reject patterns |
-| `PRIYO CODEX.device.copy(text)` | none | Puts text on the clipboard |
-| `PRIYO CODEX.device.paste()` | `clipboard` | Reads the clipboard as text (`''` when empty) |
-| `PRIYO CODEX.device.share({title?, text?, url?})` | none | Android's share sheet with text (`text` and `url` joined by a new line; `title` as subject) |
-| `PRIYO CODEX.device.openUrl(url)` | none | Opens an `http`, `https`, `mailto` or `tel` link in another app. Apps without a granted `network` permission ask the user first |
-| `PRIYO CODEX.device.info()` | none | `{manufacturer, model, android, sdk, dark, locale}`: `android` is the version name (`'14'`), `sdk` the API level (`34`), `dark` PRIYO CODEX's mode, `locale` a tag like `'en-US'` |
-| `PRIYO CODEX.device.status()` | none | Network and battery now. See [intents](intents.md#device-status) |
+| `PriyoCodex.device.haptic(kind?)` | none | A short vibration: `'light'` (default), `'medium'`, `'heavy'`, `'selection'`, `'success'`, `'warning'`, `'error'`. On Android 11+ `success` and `warning`/`error` use the system's confirm and reject patterns |
+| `PriyoCodex.device.copy(text)` | none | Puts text on the clipboard |
+| `PriyoCodex.device.paste()` | `clipboard` | Reads the clipboard as text (`''` when empty) |
+| `PriyoCodex.device.share({title?, text?, url?})` | none | Android's share sheet with text (`text` and `url` joined by a new line; `title` as subject) |
+| `PriyoCodex.device.openUrl(url)` | none | Opens an `http`, `https`, `mailto` or `tel` link in another app. Apps without a granted `network` permission ask the user first |
+| `PriyoCodex.device.info()` | none | `{manufacturer, model, android, sdk, dark, locale}`: `android` is the version name (`'14'`), `sdk` the API level (`34`), `dark` PRIYO CODEX's mode, `locale` a tag like `'en-US'` |
+| `PriyoCodex.device.status()` | none | Network and battery now. See [intents](intents.md#device-status) |
 
 ```js
-saveButton.onclick = async () => { await save(); PRIYO CODEX.device.haptic('success'); PRIYO CODEX.ui.toast('Saved'); };
-await PRIYO CODEX.device.copy(link);
-await PRIYO CODEX.device.share({ title: 'My list', text: list.join('\n') });
+saveButton.onclick = async () => { await save(); PriyoCodex.device.haptic('success'); PriyoCodex.ui.toast('Saved'); };
+await PriyoCodex.device.copy(link);
+await PriyoCodex.device.share({ title: 'My list', text: list.join('\n') });
 ```
 
-To share a file rather than text, use `PRIYO CODEX.intent.send({action: 'share', path})`: the user can pick another mini
+To share a file rather than text, use `PriyoCodex.intent.send({action: 'share', path})`: the user can pick another mini
 app or "Other apps…" (Android apps). See [intents](intents.md).
 
 ### Camera and microphone

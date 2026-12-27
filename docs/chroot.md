@@ -19,11 +19,11 @@ what the Ubuntu chroot is, when it is worth it, every setting with the recommend
 2. [Should you use it?](#2-should-you-use-it)
 3. [What you need](#3-what-you-need)
 4. [Installing it: the setup page, step by step](#4-installing-it-the-setup-page-step-by-step)
-5. [Switching between PRIYO CODEX, the Ubuntu chroot and a server](#5-switching-between-antigem-the-ubuntu-chroot-and-a-server)
+5. [Switching between PRIYO CODEX, the Ubuntu chroot and a server](#5-switching-between-pskcodx-the-ubuntu-chroot-and-a-server)
 6. [The Ubuntu chroot page](#6-the-ubuntu-chroot-page)
 7. [Shared folders, phone storage and USB devices](#7-shared-folders-phone-storage-and-usb-devices)
 8. [Agents inside the chroot](#8-agents-inside-the-chroot)
-9. [Closing PRIYO CODEX: does the chroot keep running?](#9-closing-antigem-does-the-chroot-keep-running)
+9. [Closing PRIYO CODEX: does the chroot keep running?](#9-closing-pskcodx-does-the-chroot-keep-running)
 10. [Backup, restore and the clean image](#10-backup-restore-and-the-clean-image)
 11. [Risks and safety](#11-risks-and-safety)
 12. [How it works inside](#12-how-it-works-inside)
@@ -37,7 +37,7 @@ what the Ubuntu chroot is, when it is worth it, every setting with the recommend
 **It is:**
 
 - An Ubuntu root filesystem (the folders `/bin`, `/etc`, `/usr`, `/home` … of an Ubuntu install) in a folder on the
-  phone's `/data` partition, for example `/data/local/antigem/ubuntu-24.04`.
+  phone's `/data` partition, for example `/data/local/pskcodx/ubuntu-24.04`.
 - Entered with `chroot`: programs started inside see that folder as `/`. They use Ubuntu's libraries and tools, but
   Android's Linux kernel. Nothing is emulated, so they run at full speed.
 - Where PRIYO CODEX's IDE bridge, the agents and the terminal run while it is chosen in **Settings → Where agents run**.
@@ -77,7 +77,7 @@ what the Ubuntu chroot is, when it is worth it, every setting with the recommend
 Choose **a server** when the phone itself is too weak or you want the agents to work while the phone is off.
 
 Both phone environments can be installed at the same time. One of them is in use; switching takes one tap
-([section 5](#5-switching-between-antigem-the-ubuntu-chroot-and-a-server)).
+([section 5](#5-switching-between-pskcodx-the-ubuntu-chroot-and-a-server)).
 
 ---
 
@@ -105,7 +105,7 @@ free space on `/data`. Nothing is installed by this check. **Accept the root man
 
 ### 4.2 Found on this phone
 
-PRIYO CODEX looks for Ubuntu folders that are already there (its registry, the folders in `/data/local/antigem`, and
+PRIYO CODEX looks for Ubuntu folders that are already there (its registry, the folders in `/data/local/pskcodx`, and
 `/data/local/ubuntu` from the first chroot version).
 
 - **Use this:** an install PRIYO CODEX made before (for example after reinstalling the app). It is used again as it is.
@@ -134,7 +134,7 @@ hold it (no Linux permissions, no `exec`).
 
 | Choice | What happens | Recommendation |
 |---|---|---|
-| **`/data/local/antigem/<name>`** | Stays when PRIYO CODEX is uninstalled or its data is cleared, and is found again after a reinstall (*Found on this phone → Use this*) | **Recommended.** Your Ubuntu survives app reinstalls. |
+| **`/data/local/pskcodx/<name>`** | Stays when PRIYO CODEX is uninstalled or its data is cleared, and is found again after a reinstall (*Found on this phone → Use this*) | **Recommended.** Your Ubuntu survives app reinstalls. |
 | PRIYO CODEX's app storage | Inside the app's own data: removed together with the app (uninstall or *Clear data*). Only the private namespace is allowed here. | When you want no trace left after uninstalling. |
 | Another folder on `/data` | Any folder you type, checked against Android's and the root manager's own folders | Advanced. |
 
@@ -268,7 +268,7 @@ What is mounted inside it right now, with **Unmount** for each (programs using i
 ### Settings
 
 `/sdcard` (and read-only), `/storage`, DNS, the `/dev/shm` size (shared memory used by browsers and Python; 256 MB by
-default), the mount namespace and the shared folders. They are saved into the rootfs (`.antigem/chroot.conf`), so they
+default), the mount namespace and the shared folders. They are saved into the rootfs (`.pskcodx/chroot.conf`), so they
 travel with it and with its backups. **Mount changes apply at the next start:** Stop, then Start.
 
 ### Storage
@@ -291,7 +291,7 @@ Set the password, and choose whether `sudo` asks for it.
 
 ### When PRIYO CODEX exits
 
-See [section 9](#9-closing-antigem-does-the-chroot-keep-running).
+See [section 9](#9-closing-pskcodx-does-the-chroot-keep-running).
 
 ### Processes
 
@@ -316,7 +316,7 @@ The root manager, the mount tools, SELinux, the kernel, where the install came f
 On the setup page (Options) and on the chroot's page (Settings), **Add a folder**:
 
 1. **The folder on the phone:**
-   - **PRIYO CODEX home:** the home of PRIYO CODEX's built-in environment, shown at `~/antigem_home`, so both runtimes see the
+   - **PRIYO CODEX home:** the home of PRIYO CODEX's built-in environment, shown at `~/pskcodx_home`, so both runtimes see the
      same projects.
    - **Download, Documents, DCIM, Pictures.**
    - **Browse…** picks any folder on the phone's storage or an SD card.
@@ -447,7 +447,7 @@ For publishing a ready-made Ubuntu, for example PRIYO CODEX's own prebuilt image
 
 **Export a clean image…** asks for a folder and writes two files there:
 
-- `ubuntu-24.04-antigem-arm64.tar.xz` (`-amd64` on x86_64), compressed with xz
+- `ubuntu-24.04-pskcodx-arm64.tar.xz` (`-amd64` on x86_64), compressed with xz
 - the same name with `.sha256` added
 
 The clean image **leaves out** the home folders, root's logins and history (`.claude`, `.codex`, `.gemini`, `.ssh`,
@@ -455,7 +455,7 @@ caches …), PRIYO CODEX's own files, logs, the apt lists and cache, PRIYO CODEX
 creates the user again (with Ubuntu's usual home files) and runs `apt update` before installing packages.
 
 **To publish it as PRIYO CODEX's prebuilt Ubuntu:** upload both files to the GitHub release **`chroot-ubuntu-v1`** of
-`Santoshkurmi/antigem`. The setup page's **PRIYO CODEX Ubuntu (prebuilt)** source then turns on by itself and checks the
+`FRAF39/PRIYO_CODEX_BETA`. The setup page's **PRIYO CODEX Ubuntu (prebuilt)** source then turns on by itself and checks the
 download against the `.sha256`. Make the image from a fresh install with the packages you want in it, not from your
 daily one.
 
@@ -522,9 +522,9 @@ Useful from any root shell:
 
 ```sh
 CTL=/data/user/0/<package>/files/chroot/chrootctl.sh
-su -c "sh $CTL status --root /data/local/antigem/ubuntu-24.04"      # state, mounts, processes
-su -c "sh $CTL mounts-all --root /data/local/antigem/ubuntu-24.04"  # mounts in every namespace
-su -c "sh $CTL stop --root /data/local/antigem/ubuntu-24.04"        # stop everything, unmount
+su -c "sh $CTL status --root /data/local/pskcodx/ubuntu-24.04"      # state, mounts, processes
+su -c "sh $CTL mounts-all --root /data/local/pskcodx/ubuntu-24.04"  # mounts in every namespace
+su -c "sh $CTL stop --root /data/local/pskcodx/ubuntu-24.04"        # stop everything, unmount
 su -c "sh $CTL scan"                                                # rootfs folders on the phone
 ```
 
@@ -550,7 +550,7 @@ Android's main namespace instead.
 ### Long-running processes
 
 - **The holder and the bridge** are started detached (`setsid`) and moved out of the app's process group, so Android
-  does not stop them with the app. The bridge writes its output to `<rootfs>/.antigem/run/bridge.log`, and PRIYO CODEX's
+  does not stop them with the app. The bridge writes its output to `<rootfs>/.pskcodx/run/bridge.log`, and PRIYO CODEX's
   *Server Runner* terminal shows that log.
 - **Terminal tabs** get the tab as their controlling terminal (job control, Ctrl+C and Ctrl+Z work, and so does `sudo su`).
 - The bridge is this app's own **Linux** build (the one used by PRIYO CODEX's built-in environment needs Android's linker).
@@ -560,10 +560,10 @@ Android's main namespace instead.
 
 | Where | What |
 |---|---|
-| `<rootfs>/.antigem/manifest` | Name, Ubuntu version, CPU, user, uid, source, creation date |
-| `<rootfs>/.antigem/chroot.conf` | The chroot's settings (mounts, DNS, namespace, shared folders) |
-| `<rootfs>/.antigem/run/` | holder and bridge pids, the bridge's log |
-| `/data/local/antigem/registry` | The rootfs folders PRIYO CODEX installed (to find them after a reinstall) |
+| `<rootfs>/.pskcodx/manifest` | Name, Ubuntu version, CPU, user, uid, source, creation date |
+| `<rootfs>/.pskcodx/chroot.conf` | The chroot's settings (mounts, DNS, namespace, shared folders) |
+| `<rootfs>/.pskcodx/run/` | holder and bridge pids, the bridge's log |
+| `/data/local/pskcodx/registry` | The rootfs folders PRIYO CODEX installed (to find them after a reinstall) |
 
 ### Android specifics it handles
 
@@ -602,13 +602,13 @@ Also:
 | An install shows **Mounted, nothing running** | Mounts left by an older launcher. **Stop** unmounts them. |
 | **Backing up asks to Stop first** | Its mounts are in Android's namespace (global mode or leftovers). Stop it, back up, Start. |
 | **Delete refuses**: "still mounted" | The dialog lists what and where. Stop, then Delete again. If it stays, restart the phone (that removes every mount), then Delete. |
-| The bridge does not come up | Read its log: the *Server Runner* terminal, or `<rootfs>/.antigem/run/bridge.log`. Then **Repair**, and **Restart bridge**. |
+| The bridge does not come up | Read its log: the *Server Runner* terminal, or `<rootfs>/.pskcodx/run/bridge.log`. Then **Repair**, and **Restart bridge**. |
 | `apt` or downloads fail ("temporary failure resolving") | Switch DNS to custom servers your network allows. Check that the phone itself is online. |
 | A USB drive is not in `/storage` | Turn on **USB drives and SD cards** (not possible with read-only `/sdcard`), save, Stop, Start. |
 | `fastboot` / `adb` cannot open the device | Run **Repair** once (it adds the user to Android's usb group), unplug and plug in again. |
 | Codex commands fail, but Codex runs | Its bwrap sandbox may need kernel features the phone lacks: turn the sandbox off in Codex's settings. |
 | Magisk shows a toast all the time | Turn notifications off for PRIYO CODEX in Magisk's superuser list. |
-| After reinstalling PRIYO CODEX the Ubuntu is gone from the list | Setup page → **Found on this phone → Use this** (the folder in `/data/local/antigem` is still there). |
+| After reinstalling PRIYO CODEX the Ubuntu is gone from the list | Setup page → **Found on this phone → Use this** (the folder in `/data/local/pskcodx` is still there). |
 | Something inside stopped working after an update | **Repair** on the chroot's page. |
 
 Still stuck? Open an issue with the log from the setup page or the task window, and the **About this phone** details.

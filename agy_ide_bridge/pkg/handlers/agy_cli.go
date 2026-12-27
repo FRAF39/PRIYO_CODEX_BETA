@@ -326,7 +326,7 @@ func (h *Handler) agyUninstallTargets() (info cliutil.UninstallInfo, binPaths []
 		rawData = []string{
 			filepath.Join(home, ".gemini"),
 			filepath.Join(home, ".config", "antigravity"),
-			filepath.Join(home, ".antigem_bridge", "agy_web.json"),
+			filepath.Join(home, ".pskcodx_bridge", "agy_web.json"),
 		}
 	}
 	dataPaths = cliutil.DedupExisting(rawData)

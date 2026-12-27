@@ -11,10 +11,10 @@ import (
 	"strings"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/netsim"
-	"antigem/netcap/internal/rules"
-	"antigem/netcap/internal/service"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/netsim"
+	"pskcodx/netcap/internal/rules"
+	"pskcodx/netcap/internal/service"
 )
 
 // The native GUI's JSON API under /v1/ui/. Errors are {"error": "…"} with a 4xx/5xx status. Read routes take

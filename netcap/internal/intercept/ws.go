@@ -10,8 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"antigem/netcap/internal/flow"
-	"antigem/netcap/internal/sniff"
+	"pskcodx/netcap/internal/flow"
+	"pskcodx/netcap/internal/sniff"
 )
 
 const (

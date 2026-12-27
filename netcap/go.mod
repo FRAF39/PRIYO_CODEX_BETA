@@ -1,4 +1,4 @@
-module antigem/netcap
+module pskcodx/netcap
 
 go 1.26.12
 
