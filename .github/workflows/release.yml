@@ -84,9 +84,13 @@ jobs:
             echo "Error: RELEASE_KEYSTORE_BASE64 secret is missing in GitHub repository settings."
             exit 1
           fi
-          echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > app/release.jks
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app/release.jks
 
       - name: Build Release APKs
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew scripts/build_all_apks.sh
           ./scripts/build_all_apks.sh --release
@@ -102,6 +106,10 @@ jobs:
       # APK above leaves that bridge out and installs this one over itself from its chroot page; the chroot app's
       # updater downloads this file.
       - name: Build chroot Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./scripts/build_all_apks.sh --release --chroot
 
       - name: Save chroot R8 mapping
@@ -113,6 +121,10 @@ jobs:
       # bridge too; the x86_64 app's updater downloads this one. Its bridge links through the Android NDK's clang,
       # which the runner has (ANDROID_NDK_HOME).
       - name: Build x86_64 Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./scripts/build_all_apks.sh --release --x86_64
 
       - name: Save x86_64 R8 mapping
