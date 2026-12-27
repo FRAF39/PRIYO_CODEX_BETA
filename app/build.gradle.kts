@@ -1,5 +1,5 @@
-import ai.pskcodx.build.ReleaseConfig
-import ai.pskcodx.build.StrictJson
+import ai.antigem.build.ReleaseConfig
+import ai.antigem.build.StrictJson
 import ai.pskcodx.guide.GuideWriter
 import com.android.build.api.variant.ResValue
 import java.security.MessageDigest
