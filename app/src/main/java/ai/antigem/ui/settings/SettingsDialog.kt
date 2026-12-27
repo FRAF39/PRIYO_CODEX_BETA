@@ -10986,7 +10986,7 @@ private fun AboutSubScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FRAF39/FRAF1"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FRAF39/PRIYO_CODEX_BETA"))
                             context.startActivity(intent)
                         }
                 ) {
@@ -11013,7 +11013,7 @@ private fun AboutSubScreen(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "github.com/FRAF39/FRAF1",
+                                    text = "github.com/FRAF39/PRIYO_CODEX_BETA",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

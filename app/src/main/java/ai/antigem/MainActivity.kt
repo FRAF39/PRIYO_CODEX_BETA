@@ -402,7 +402,6 @@ class MainActivity : ComponentActivity() {
             // Any page change (a pill's icon panel, a notification, a screen's own button) closes the page overview
             LaunchedEffect(currentViewMode) {
                 showPageOverview = false
-                if (currentViewMode == AppViewMode.TERMINAL) currentViewMode = AppViewMode.CHAT
             }
             // A two-finger tap opens the overview only while it is in use (Settings: the switcher pill or its own pill)
             SideEffect { twoFingerTapEnabled = switcherTapOpensOverview || overviewPillEnabled }
