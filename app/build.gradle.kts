@@ -191,9 +191,9 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+            storePassword = providers.environmentVariable("KEYSTORE_PASSWORD").orElse(providers.gradleProperty("KEYSTORE_PASSWORD")).orElse("123456").get()
+            keyAlias = providers.environmentVariable("KEY_ALIAS").orElse(providers.gradleProperty("KEY_ALIAS")).orElse("antigem").get()
+            keyPassword = providers.environmentVariable("KEY_PASSWORD").orElse(providers.gradleProperty("KEY_PASSWORD")).orElse("123456").get()
         }
     }
 
