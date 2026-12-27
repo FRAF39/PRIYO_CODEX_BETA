@@ -24,16 +24,16 @@ for arg in "$@"; do
 done
 # file names: the arm64 build has none of these suffixes (the in-app updater asks for the name of its own build)
 SUFFIX=""
-ARCHIVE="PRIYO_CODEX"
+ARCHIVE="PRIYO-CODEX"
 BRIDGE_ARCH="arm64"
 GRADLE_ARGS=(-Pabi="${ABI}")
 if [[ "${ABI}" == "x86_64" ]]; then
     SUFFIX="-x86_64"
-    ARCHIVE="PRIYO_CODEX-x86_64"
+    ARCHIVE="PRIYO-CODEX-x86_64"
     BRIDGE_ARCH="amd64"
 elif [[ "${CHROOT}" == "true" ]]; then
     SUFFIX="-chroot"
-    ARCHIVE="PRIYO_CODEX-chroot"
+    ARCHIVE="PRIYO-CODEX-chroot"
     GRADLE_ARGS+=(-Pchroot=true)
 fi
 
@@ -55,11 +55,21 @@ if [[ "${MODE}" == "release" ]]; then
     echo "🔨 Compiling Release (:app:assembleRelease)..."
     "${ROOT_DIR}/gradlew" -p "${ROOT_DIR}" :app:assembleRelease "${GRADLE_ARGS[@]}"
     # the release asset; the in-app updater downloads releases/download/v<version>/PRIYO CODEX-v<version><suffix>.apk
-    cp "${APKS_SRC}/release/${ARCHIVE}-release.apk" "${OUTPUT_DIR}/PRIYO CODEX-v${VERSION_NAME}${SUFFIX}.apk"
+    ls -la "${APKS_SRC}/release/" || true
+    REL_APK="${APKS_SRC}/release/${ARCHIVE}-release.apk"
+    if [[ ! -f "${REL_APK}" ]]; then
+        REL_APK="$(find "${APKS_SRC}/release" -maxdepth 1 -name "*-release.apk" | head -n 1 || true)"
+    fi
+    cp "${REL_APK}" "${OUTPUT_DIR}/PRIYO CODEX-v${VERSION_NAME}${SUFFIX}.apk"
 else
     echo "🔨 Compiling Debug (:app:assembleDebug)..."
     "${ROOT_DIR}/gradlew" -p "${ROOT_DIR}" :app:assembleDebug "${GRADLE_ARGS[@]}"
-    cp "${APKS_SRC}/debug/${ARCHIVE}-debug.apk" "${OUTPUT_DIR}/PRIYO CODEX-v${VERSION_NAME}${SUFFIX}-debug.apk"
+    ls -la "${APKS_SRC}/debug/" || true
+    DBG_APK="${APKS_SRC}/debug/${ARCHIVE}-debug.apk"
+    if [[ ! -f "${DBG_APK}" ]]; then
+        DBG_APK="$(find "${APKS_SRC}/debug" -maxdepth 1 -name "*-debug.apk" | head -n 1 || true)"
+    fi
+    cp "${DBG_APK}" "${OUTPUT_DIR}/PRIYO CODEX-v${VERSION_NAME}${SUFFIX}-debug.apk"
 
     # the APK ships the bridge xz-compressed; the uncompressed build is kept under app/build
     if [[ -f "${ROOT_DIR}/app/build/intermediates/agyIdeBridge/agy_ide_bridge" ]]; then
