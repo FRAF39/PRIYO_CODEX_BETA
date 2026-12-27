@@ -19,7 +19,7 @@ import java.util.concurrent.TimeUnit
 import ai.antigem.i18n.L
 
 private const val TAG = "AppUpdateManager"
-private const val DEFAULT_VERSION_URL = "https://raw.githubusercontent.com/FRAF39/FRAF1/main/version.json"
+private const val DEFAULT_VERSION_URL = "https://raw.githubusercontent.com/FRAF39/PRIYO_CODEX_BETA/main/version.json"
 // the updater's prefs (UpdateCheckWorker keeps its "last notified" version there too)
 private const val UPDATE_PREFS = "app_update_prefs"
 // the version_code beta updates were turned on at (on a beta build: the beta's own, kept up to date by offNoticeDue)
@@ -111,8 +111,6 @@ class AppUpdateManager(private val context: Context) {
         versionJsonUrl: String = DEFAULT_VERSION_URL,
         forceCheck: Boolean = false
     ): Result<AppUpdateInfo?> = withContext(Dispatchers.IO) {
-        // a debug build is its own app (ai.antidev, debug key): a release APK can't install over it, so it never checks
-        if (BuildConfig.DEBUG) return@withContext Result.failure(Exception("Update checks are off in debug builds."))
         try {
             val request = Request.Builder()
                 .url(versionJsonUrl)
@@ -144,7 +142,7 @@ class AppUpdateManager(private val context: Context) {
             // each release (tag v<version>) has the app as PRIYO CODEX-v<version>.apk, the chroot build as
             // PRIYO CODEX-v<version>-chroot.apk and the x86_64 build as PRIYO CODEX-v<version>-x86_64.apk
             // (scripts/build_all_apks.sh): an install keeps getting its own kind
-            val downloadUrl = apkUrl(remoteVersionName, BuildConfig.APK_SUFFIX)
+            val downloadUrl = apkUrl(remoteVersionName, if (BuildConfig.DEBUG) "-debug" else BuildConfig.APK_SUFFIX)
 
             if (remoteVersionCode > BuildConfig.VERSION_CODE && downloadUrl.isNotBlank()) {
                 // Verify that the APK asset is actually published and downloadable on GitHub
@@ -198,7 +196,7 @@ class AppUpdateManager(private val context: Context) {
     }
 
     private fun apkUrl(versionName: String, suffix: String) =
-        "https://github.com/FRAF39/FRAF1/releases/download/v$versionName/PRIYO-CODEX-v$versionName$suffix.apk"
+        "https://github.com/FRAF39/PRIYO_CODEX_BETA/releases/download/v$versionName/PRIYO-CODEX-v$versionName$suffix.apk"
 
     /** Whether the release file is on GitHub (a release is published before CI has uploaded its APKs). */
     private fun isPublished(url: String): Boolean = try {

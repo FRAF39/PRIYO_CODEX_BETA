@@ -10938,7 +10938,7 @@ private fun AboutSubScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/pJvvTDTc6G"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/PRIYO_CODEX"))
                             context.startActivity(intent)
                         }
                 ) {
@@ -10959,7 +10959,7 @@ private fun AboutSubScreen(
                             )
                             Column {
                                 Text(
-                                    text = L.settings.dialog.discordCommunity,
+                                    text = L.settings.dialog.telegramCommunity,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -11034,7 +11034,7 @@ private fun AboutSubScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FRAF39/FRAF1/releases"))
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/FRAF39/PRIYO_CODEX_BETA/releases"))
                             context.startActivity(intent)
                         }
                 ) {

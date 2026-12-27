@@ -87,7 +87,7 @@ val appRelease: ReleaseVersion = betaRelease?.let { beta ->
 } ?: stableRelease
 
 val appVersionCode = appRelease.code
-val appVersionName = "0.1-beta.1"
+val appVersionName = appRelease.name
 val isBetaBuild = appRelease.isBeta
 
 // The IDE bridge (Go) reports the same version as the app: its build embeds a copy of version.json, refreshed here on
@@ -161,7 +161,7 @@ android {
     compileSdkMinor = 1
     ndkVersion = libs.versions.androidNdk.get()
     defaultConfig {
-        applicationId = "ai.antigem"
+        applicationId = "ai.psk.codex"
         minSdk = 24
         targetSdk = 28
         versionCode = appVersionCode
@@ -1149,7 +1149,7 @@ androidComponents {
         // have the length of com.termux (10): the Termux packages are rewritten for it byte for byte.
         // TEMPORARY: x86_64 debug builds stay ai.antigem while the x86_64 rootfs is made on the emulator (its backup
         // must have ai.antigem paths). Remove `&& !isX86` once that rootfs is hosted.
-        if (variant.buildType == "debug" && !isX86) variant.applicationId.set("ai.antidev")
+        if (variant.buildType == "debug" && !isX86) variant.applicationId.set("ai.psk.codex")
 
         val amBuildType = if (variant.buildType == "release") "release" else "debug"
         val termuxAm = tasks.register<TermuxAmAssetTask>("termuxAm${variant.name.replaceFirstChar { it.uppercase() }}") {

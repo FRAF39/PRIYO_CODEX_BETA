@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">PRIYO CODEX BETA VERSION 0.1</string>
+    <string name="app_name">PRIYO CODEX</string>
     <string name="anti_term_name">PRIYO Terminal</string>
     <string name="interceptor_name">Interceptor</string>
     <string name="termux_name">Termux</string>
