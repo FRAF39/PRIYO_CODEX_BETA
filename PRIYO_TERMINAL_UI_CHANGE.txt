@@ -1,1 +1,0 @@
-Terminal overview navigation disabled; setup terminal display hidden and setup log retained. Linux backend unchanged. Other terminal entry points may remain. No Android build or device test performed.
