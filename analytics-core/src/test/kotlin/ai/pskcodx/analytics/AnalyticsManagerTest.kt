@@ -86,14 +86,25 @@ class AnalyticsManagerTest {
         assertEquals(0, d.sends)
     }
 
-    @Test fun dismissalAndFailedConsentNeverSend() = runTest {
+    @Test fun unansweredPromptStaysUndecidedAcrossRestart() = runTest {
         val d = Device()
         val app = d.start(backgroundScope)
         app.foreground(true)
-        app.dismiss()
         runCurrent()
+        app.foreground(false)
+        val next = d.start(backgroundScope)
+        next.foreground(true)
+        runCurrent()
+        assertFalse(next.state.value.loading)
+        assertEquals(Consent.UNDECIDED, next.state.value.record.consent)
+        assertEquals(0, d.declines + d.reads + d.sends)
+    }
+
+    @Test fun failedConsentNeverSends() = runTest {
+        val d = Device()
+        val app = d.start(backgroundScope)
         d.failWrite = true
-        app.choose(true)
+        app.choose(true, initial = true)
         app.foreground(true)
         runCurrent()
         assertTrue(app.state.value.saveFailed)

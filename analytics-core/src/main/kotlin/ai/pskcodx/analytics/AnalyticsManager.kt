@@ -92,11 +92,6 @@ class AnalyticsManager(
         }
     }
 
-    /** A dismissed upgrade notice is local only. */
-    fun dismiss() = submit {
-        if (record.consent == Consent.UNDECIDED) save(record.copy(consent = Consent.OFF))
-    }
-
     fun forget() = submit {
         if (current.value.deleting) return@submit
         val transport = client ?: run {

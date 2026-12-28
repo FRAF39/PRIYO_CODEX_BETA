@@ -48,7 +48,15 @@ internal fun AnalyticsStep(manager: AnalyticsManager) {
 
 @Composable
 internal fun AnalyticsNotice(manager: AnalyticsManager) {
-    Dialog(onDismissRequest = manager::dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // The startup queue advances when either button changes the consent state.
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false
+        )
+    ) {
         Surface(Modifier.fillMaxSize()) { AnalyticsStep(manager) }
     }
 }
