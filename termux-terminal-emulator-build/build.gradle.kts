@@ -40,3 +40,8 @@ android {
         }
     }
 }
+
+dependencies {
+    // Termux's terminal sources use @NonNull/@Nullable from androidx.annotation.
+    implementation("androidx.annotation:annotation:1.7.1")
+}
