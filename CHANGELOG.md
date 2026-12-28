@@ -7,7 +7,11 @@ edit it by hand.
 For what the app can do today, see the [README](README.md) and the [docs](https://github.com/FRAF39/PRIYO_CODEX_BETA/blob/main/docs/). The whole
 documentation as one text file, for AI tools: [llms-full.txt](https://github.com/FRAF39/PRIYO_CODEX_BETA/blob/main/llms-full.txt).
 
-## 3.0.0-beta.8 (beta) · 2026-12-27
+## 0.1.0 · 2026-12-28
+
+1. First public release of PRIYO CODEX (version 0.1).
+
+## 3.0.0-beta.8 (beta) · 2026-12-28
 
 1. Expand a Codex chat in the sidebar to see its subagents. Open a subagent’s chat directly from the tool that started it
 2. Check Context and Prompt cache above the message box or beside the model. See how much context is in use, cache reads and writes, and estimated time remaining when available
@@ -23,7 +27,7 @@ documentation as one text file, for AI tools: [llms-full.txt](https://github.com
 12. TalkBack now announces Linux update status. Choose Read terminal output to review the latest output as selectable text
 13. Fixed virtual screen startup and wake lock handling on devices where Android restricts separate display groups
 
-## 3.0.0-alpha.2 (alpha) · 2026-12-27
+## 3.0.0-alpha.2 (alpha) · 2026-12-28
 
 1. Added more options to Settings. The update is still in progress.
 
