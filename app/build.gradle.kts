@@ -1,5 +1,5 @@
-import ai.antigem.build.ReleaseConfig
-import ai.antigem.build.StrictJson
+import ai.pskcodx.build.ReleaseConfig
+import ai.pskcodx.build.StrictJson
 import ai.pskcodx.guide.GuideWriter
 import com.android.build.api.variant.ResValue
 import java.security.MessageDigest
@@ -111,10 +111,11 @@ android {
 
     signingConfigs {
         create("release") {
+            // Read from GitHub secrets (see .github/workflows/release.yml). Nothing is stored in the repository.
             storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "pskcodx"
-            keyPassword = "123456"
+            storePassword = System.getenv("RELEASE_STORE_PASSWORD").orEmpty()
+            keyAlias = System.getenv("RELEASE_KEY_ALIAS").orEmpty()
+            keyPassword = System.getenv("RELEASE_KEY_PASSWORD").orEmpty()
         }
     }
 

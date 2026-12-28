@@ -26,7 +26,7 @@ fun AppIconImage(contentDescription: String?, modifier: Modifier = Modifier) {
             modifier = layer
         )
         Image(
-            painter = painterResource(id = R.drawable.ic_launcher_foreground),
+            painter = painterResource(id = R.drawable.ic_launcher_logo_fg),
             contentDescription = contentDescription,
             contentScale = ContentScale.FillBounds,
             modifier = layer

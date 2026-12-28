@@ -239,7 +239,7 @@ class LocalPtySession(
                     this
                 )
                 try {
-                    terminalSession.updateSize(safeCols, safeRows)
+                    terminalSession.updateSize(safeCols, safeRows, safeCols * 10, safeRows * 20)
                 } catch (_: Exception) {}
             } else {
                 val paths = LocalEnvironmentManager.termuxShellPaths(context)
@@ -332,7 +332,7 @@ class LocalPtySession(
                     this
                 )
                 try {
-                    terminalSession.updateSize(safeCols, safeRows)
+                    terminalSession.updateSize(safeCols, safeRows, safeCols * 10, safeRows * 20)
                 } catch (_: Exception) {
                 }
             }
@@ -800,7 +800,7 @@ class LocalPtySession(
     private fun hookEmulatorForSsh(session: TerminalSession) {
         try {
             if (session.emulator == null) {
-                session.initializeEmulator(ptyCols, ptyRows)
+                session.initializeEmulator(ptyCols, ptyRows, ptyWidthPx, ptyHeightPx)
             }
             val emulator = session.emulator ?: return
             try {
@@ -1041,7 +1041,7 @@ class LocalPtySession(
         }
     }
 
-    override fun onPasteTextFromClipboard(session: TerminalSession) {
+    override fun onPasteTextFromClipboard(session: TerminalSession?) {
         try {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
             val clip = clipboard?.primaryClip
@@ -1083,6 +1083,12 @@ class LocalPtySession(
     override fun logVerbose(tag: String, message: String) {
         Log.v(TAG, "[$id][TermuxVerbose] $message")
     }
+
+    override fun setTerminalShellPid(session: TerminalSession, pid: Int) {}
+
+    override fun hasLogLevelDebug(): Boolean = false
+
+    override fun hasLogLevelVerbose(): Boolean = false
 
     override fun logStackTraceWithMessage(tag: String, message: String, e: Exception) {
         Log.e(TAG, "[$id][TermuxStack] $message", e)
@@ -1196,7 +1202,7 @@ class LocalPtySession(
         LocalTerminalManager.lastKnownWidthPx = widthPx
         LocalTerminalManager.lastKnownHeightPx = heightPx
         try {
-            terminalSession.updateSize(cols, rows)
+            terminalSession.updateSize(cols, rows, widthPx, heightPx)
         } catch (_: Exception) {
         }
         if (isSsh) {

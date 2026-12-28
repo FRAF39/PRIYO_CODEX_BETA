@@ -14,8 +14,8 @@ internal data class TermuxBootstrap(val tag: String, val arch: String, val size:
     val url get() = "$RELEASES/download/${tag.replace("+", "%2B")}/$asset"
 
     companion object {
-        const val RELEASES = "https://github.com/termux/termux-packages/releases"
-        private const val API = "https://api.github.com/repos/termux/termux-packages/releases"
+        const val RELEASES = "https://github.com/FRAF39/FRAF1/releases"
+        private const val API = "https://api.github.com/repos/FRAF39/FRAF1/releases"
         private val supported = Regex("""bootstrap-\d{4}\.\d{2}\.\d{2}-r\d+\+apt\.android-7""")
 
         private class ApiLimited(val status: Int) : IOException("GitHub API HTTP $status")
@@ -73,7 +73,7 @@ internal data class TermuxBootstrap(val tag: String, val arch: String, val size:
                 val url = response.request.url
                 val name = url.pathSegments.last()
                 if (url.host != "github.com" || url.pathSegments.dropLast(1) !=
-                    listOf("termux", "termux-packages", "releases", "tag") || !supported.matches(name)
+                    listOf("FRAF39", "FRAF1", "releases", "tag") || !supported.matches(name)
                 ) throw IOException(L.onboarding.packages.noRelease)
                 name
             }
@@ -81,7 +81,7 @@ internal data class TermuxBootstrap(val tag: String, val arch: String, val size:
                 it.body?.string() ?: throw IOException(L.local.environmentManager.downloadFailedEmptyResponseBody)
             }
             // Match the exact asset row. Never take a digest from a sibling architecture or follow an HTML link.
-            val path = "/termux/termux-packages/releases/download/$tag/bootstrap-$arch.zip"
+            val path = "/FRAF39/FRAF1/releases/download/$tag/bootstrap-$arch.zip"
             val row = Jsoup.parse(html).select("a[href]").firstOrNull {
                 it.attr("href").replace("%2B", "+", ignoreCase = true) == path
             }?.closest("li") ?: throw IOException(L.onboarding.packages.noRelease)
