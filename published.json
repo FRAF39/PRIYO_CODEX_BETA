@@ -10,15 +10,15 @@
   "assets": {
     "PRIYO-CODEX-v0.1.4.apk": {
       "size": 26466611,
-      "sha256": "e71a23e16c6c3252e24086b6429dfd4c112b9a4c1ca4cf19b95e3dc5718434fa"
+      "sha256": "768683585b87bdac61e70b94c06ec4c240856e173d8095b98c374ae4c4300fcc"
     },
     "PRIYO-CODEX-v0.1.4-chroot.apk": {
       "size": 32657867,
-      "sha256": "116637c865577c5c43b76da1970d4805f4655ba76e9128a9e36244bad7d3046b"
+      "sha256": "04e35ca3dba5eb3ada2b31d68c347adde82c9fd0fd72f3578dc4fc0f55b4ca74"
     },
     "PRIYO-CODEX-v0.1.4-x86_64.apk": {
       "size": 34661043,
-      "sha256": "8e5e47c79b20695714a9b771cb05a2122fd6ef2d0d76b9ebd901b4482eaba3b1"
+      "sha256": "820b914df3584bf40c2f8e8a3d28d4ecb2d69c885f9df235899fd2ef31332e15"
     }
   },
   "beta": {
