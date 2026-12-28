@@ -1,9 +1,9 @@
 {
-  "version_code": 180,
-  "version_name": "0.1.0",
+  "version_code": 181,
+  "version_name": "0.1.1",
   "min_supported_version_code": 2,
   "changelog": [
-    "First public release of PRIYO CODEX (version 0.1)."
+    "Fixed a crash when opening the app, and removed the old splash wordmark."
   ],
   "is_critical": false,
   "beta": {
