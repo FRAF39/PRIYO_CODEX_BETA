@@ -1,6 +1,6 @@
 {
   "version_code": 180,
-  "version_name": "0.1",
+  "version_name": "0.1.0",
   "min_supported_version_code": 2,
   "changelog": [
     "First public release of PRIYO CODEX (version 0.1)."
