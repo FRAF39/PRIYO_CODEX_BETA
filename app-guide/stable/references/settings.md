@@ -1,4 +1,4 @@
-# PRIYO CODEX 0.1.3 (stable, build 181) · Settings
+# PRIYO CODEX 0.1.4 (stable, build 182) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
