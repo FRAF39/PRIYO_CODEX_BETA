@@ -7,6 +7,10 @@ edit it by hand.
 For what the app can do today, see the [README](README.md) and the [docs](https://github.com/FRAF39/PRIYO_CODEX_BETA/blob/main/docs/). The whole
 documentation as one text file, for AI tools: [llms-full.txt](https://github.com/FRAF39/PRIYO_CODEX_BETA/blob/main/llms-full.txt).
 
+## 0.1.3 · 2026-12-28
+
+1. Fixed a crash when opening the app, and removed the old splash wordmark.
+
 ## 0.1.0 · 2026-12-28
 
 1. First public release of PRIYO CODEX (version 0.1).

@@ -1,24 +1,24 @@
 {
-  "version_code": 180,
-  "version_name": "0.1.0",
+  "version_code": 181,
+  "version_name": "0.1.3",
   "changelog": [
-    "First public release of PRIYO CODEX (version 0.1)."
+    "Fixed a crash when opening the app, and removed the old splash wordmark."
   ],
   "min_supported_version_code": 2,
   "is_critical": false,
-  "published_at": "2026-12-28T08:51:20Z",
+  "published_at": "2026-12-28T09:52:34Z",
   "assets": {
-    "PRIYO-CODEX-v0.1.0.apk": {
-      "size": 26467072,
-      "sha256": "2d1338d375dadeb95f136f7752983bf079f77c83a0f26b83053f5a95578fb852"
+    "PRIYO-CODEX-v0.1.3.apk": {
+      "size": 26465979,
+      "sha256": "fe7cd6def0d4cbf1b988374ca25aea8db14092b26dd7e02b2121b38c43f03f69"
     },
-    "PRIYO-CODEX-v0.1.0-chroot.apk": {
-      "size": 32657452,
-      "sha256": "a19f36eaa1728c913d66be64381d647273c16a6db3b4d3f02e815a1fe9f49f4f"
+    "PRIYO-CODEX-v0.1.3-chroot.apk": {
+      "size": 32656843,
+      "sha256": "3f2e3c05ddcb21c1a4e9ae2dd84ea620b5b69e838f7bbd51c73ade2bf11fd9dc"
     },
-    "PRIYO-CODEX-v0.1.0-x86_64.apk": {
-      "size": 34660944,
-      "sha256": "bda48be30f36b9c9fe482825f86043bb28c8d5f55127beeea21a002f200cb78f"
+    "PRIYO-CODEX-v0.1.3-x86_64.apk": {
+      "size": 34656131,
+      "sha256": "6f61c08f184f2950369b3c5cdb0da084a580c0efde86adacc8f5eac76d4c05aa"
     }
   },
   "beta": {

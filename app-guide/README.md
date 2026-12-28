@@ -2,7 +2,7 @@
 
 These are the Markdown files bundled with PRIYO CODEX’s `/pskcodx` command. Choose the channel and version that match your app. Use stable by default when available. Beta and alpha builds may have different controls and menu paths.
 
-## Stable · 0.1.0 (stable, build 180)
+## Stable · 0.1.3 (stable, build 181)
 
 - [Settings and exact menu paths](stable/references/settings.md) — search for a label or keyword and read the heading above it for the full path.
 - [How to use PRIYO CODEX](stable/references/app.md) — chat controls, agents, shortcuts, slash commands and troubleshooting.
