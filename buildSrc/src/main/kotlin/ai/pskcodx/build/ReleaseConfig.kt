@@ -1,4 +1,4 @@
-package ai.antigem.build
+package ai.pskcodx.build
 
 import org.gradle.api.GradleException
 import org.gradle.api.Project

@@ -1,4 +1,4 @@
-import ai.antigem.build.GenerateStringsTask
+import ai.pskcodx.build.GenerateStringsTask
 
 plugins {
     alias(libs.plugins.android.library)

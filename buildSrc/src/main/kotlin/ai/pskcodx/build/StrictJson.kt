@@ -1,4 +1,4 @@
-package ai.antigem.build
+package ai.pskcodx.build
 
 // A strict JSON reader for version.json and language files: unlike a lenient parser it stops at what the phones' org.json or CI's Python
 // would refuse or read differently (a key written twice, a comma before } or ], comments, single quotes), and says

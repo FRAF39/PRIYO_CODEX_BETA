@@ -1,6 +1,6 @@
 package ai.pskcodx.guide
 
-import ai.antigem.build.StrictJson
+import ai.pskcodx.build.StrictJson
 import java.io.File
 
 /** The APK and Settings search consume the same deduplicated rows. No device or account data. */
