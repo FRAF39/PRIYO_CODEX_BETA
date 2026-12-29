@@ -190,7 +190,9 @@ class MainActivity : ComponentActivity() {
                     ai.pskcodx.data.voice.VoiceCallLauncher.setAppVisible(true)
                     ai.pskcodx.data.attention.AttentionHub.setAppVisible(true)
                 }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> resumeJarvisTalk()
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
+                    pendingJarvisTalk = false
                     ai.pskcodx.data.voice.VoiceCallLauncher.setAppVisible(false)
                     ai.pskcodx.data.attention.AttentionHub.setAppVisible(false)
                 }
@@ -1423,17 +1425,22 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * The Jarvis Quick Settings tile opened the app: start listening once the window is in front. Only for an intent
-     * the app signed: this screen is exported, and another app must not switch the microphone on.
-     */
+    private var pendingJarvisTalk = false
+
+    /** Only a signed request can start the microphone on this exported screen. */
     private fun handleJarvisIntent(intent: Intent?) {
         if (intent?.getBooleanExtra(ai.pskcodx.data.jarvis.JarvisTileService.EXTRA_TALK, false) != true) return
         intent.removeExtra(ai.pskcodx.data.jarvis.JarvisTileService.EXTRA_TALK)
         if (!ai.pskcodx.data.security.AppIntentKey.isTrusted(this, intent, ai.pskcodx.data.security.AppIntentKey.JARVIS_TALK)) return
-        window.decorView.postDelayed({
-            if (ai.pskcodx.data.jarvis.JarvisController.isAttached) ai.pskcodx.data.jarvis.JarvisController.startListening()
-        }, 700)
+        pendingJarvisTalk = true
+        if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) resumeJarvisTalk()
+    }
+
+    /** Consume once on resume, after Jarvis attaches, even on a slow cold start. */
+    private fun resumeJarvisTalk() {
+        if (!pendingJarvisTalk) return
+        pendingJarvisTalk = false
+        ai.pskcodx.data.jarvis.JarvisLauncher.launch(this, inApp = true)
     }
 
     /** The Voice call tile or shortcut opened the app: the chat screen starts the call once the server is up (signed only). */

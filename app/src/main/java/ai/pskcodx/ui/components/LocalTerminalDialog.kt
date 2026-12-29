@@ -1,6 +1,8 @@
 package ai.pskcodx.ui.components
 
 import ai.pskcodx.theme.terminalWallpaper
+import ai.pskcodx.ui.foundation.UiDropdownMenu
+import ai.pskcodx.ui.foundation.dropdownOutline
 import android.content.Context
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -1081,7 +1083,7 @@ fun LocalTerminalContent(
                     }
 
                     // Floating Sessions Dropdown Menu
-                    DropdownMenu(
+                    UiDropdownMenu(
                         expanded = isVisible && isTabsMenuExpanded,
                         onDismissRequest = { isTabsMenuExpanded = false },
                         properties = PopupProperties(
@@ -1089,7 +1091,8 @@ fun LocalTerminalContent(
                             dismissOnClickOutside = true,
                             dismissOnBackPress = true
                         ),
-                        modifier = Modifier.background(ai.pskcodx.theme.AppColors.editorPanel)
+                        containerColor = AppColors.editorPanel,
+                        border = dropdownOutline(AppColors.editorText)
                     ) {
                         sessions.forEach { sess ->
                             val isSelected = sess.id == activeSession.id

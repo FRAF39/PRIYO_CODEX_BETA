@@ -4,9 +4,7 @@ import ai.pskcodx.data.remote.core.hubws.HubTransport
 import ai.pskcodx.i18n.L
 import ai.pskcodx.ui.settings.SettingsSection
 import ai.pskcodx.ui.settings.search.searchableSetting
-import ai.pskcodx.theme.GeminiBlue
-import ai.pskcodx.ui.components.mergedIntoRow
-import ai.pskcodx.ui.components.toggleRowSemantics
+import ai.pskcodx.ui.settings.components.settingsToggle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -82,7 +79,6 @@ fun AgyHubConnectionCard(modifier: Modifier = Modifier) {
                             Runtime.getRuntime().exit(0)
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = ai.pskcodx.theme.AppColors.info),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Text(L.settings.dialog.restartApp, fontWeight = FontWeight.Bold)
@@ -105,12 +101,12 @@ fun AgyHubConnectionCard(modifier: Modifier = Modifier) {
                 modifier = Modifier.searchableSetting(
                     SettingsSection.AGY_PRIVACY, L.agents.agyHubConnectionCard.websocketConnection, hint = L.agents.agyHubConnectionCard.pskcodxTalksToTheAntigravityHub,
                     keywords = "grpc hub transport protocol"
-                ).toggleRowSemantics(on, { pending = it })
+                ).fillMaxWidth().settingsToggle(on, { pending = it })
             ) {
-                Icon(Icons.Outlined.Cable, null, tint = GeminiBlue, modifier = Modifier.size(20.dp))
+                Icon(Icons.Outlined.Cable, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(L.agents.agyHubConnectionCard.websocketConnection, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Switch(checked = on, onCheckedChange = { pending = it }, modifier = Modifier.mergedIntoRow())
+                Switch(checked = on, onCheckedChange = null)
             }
             Spacer(Modifier.height(6.dp))
             Text(L.agents.agyHubConnectionCard.pskcodxTalksToTheAntigravityHub, fontSize = 12.5.sp, color = subtle())
