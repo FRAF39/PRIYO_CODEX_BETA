@@ -1,9 +1,18 @@
 {
-  "version_code": 182,
-  "version_name": "0.1.4",
+  "version_code": 183,
+  "version_name": "0.1.5",
   "min_supported_version_code": 2,
   "changelog": [
-    "Updated the analytics notice from upstream, and the Linux bootstrap now downloads from the project mirror."
+    "Long-press the floating pet over another app and tap Talk to start Jarvis",
+    "Wide chat tables scroll sideways in Grid. Tables with three or more columns can switch to Cards",
+    "Zoomed chat images look sharper. Tap a full-screen image to hide or show the controls",
+    "Set a separate startup timeout for each Codex MCP server",
+    "Jarvis keeps watching Antigravity cloud tasks after a no-progress alert and reports the result when it arrives",
+    "Improved Antigravity cloud chat recovery after a connection drops",
+    "Choose how long Jarvis waits for a follow-up, from 2 to 30 seconds",
+    "Improved Settings layouts in narrow windows and with large text",
+    "Fixed the Connect to PC switch ignoring taps",
+    "REA detects older JADX installations and checks each component before reporting success"
   ],
   "is_critical": false,
   "beta": {
