@@ -1,24 +1,33 @@
 {
-  "version_code": 182,
-  "version_name": "0.1.4",
+  "version_code": 183,
+  "version_name": "0.1.5",
   "changelog": [
-    "Updated the analytics notice from upstream, and the Linux bootstrap now downloads from the project mirror."
+    "Long-press the floating pet over another app and tap Talk to start Jarvis",
+    "Wide chat tables scroll sideways in Grid. Tables with three or more columns can switch to Cards",
+    "Zoomed chat images look sharper. Tap a full-screen image to hide or show the controls",
+    "Set a separate startup timeout for each Codex MCP server",
+    "Jarvis keeps watching Antigravity cloud tasks after a no-progress alert and reports the result when it arrives",
+    "Improved Antigravity cloud chat recovery after a connection drops",
+    "Choose how long Jarvis waits for a follow-up, from 2 to 30 seconds",
+    "Improved Settings layouts in narrow windows and with large text",
+    "Fixed the Connect to PC switch ignoring taps",
+    "REA detects older JADX installations and checks each component before reporting success"
   ],
   "min_supported_version_code": 2,
   "is_critical": false,
-  "published_at": "2026-12-28T10:59:03Z",
+  "published_at": "2026-12-29T03:26:01Z",
   "assets": {
-    "PRIYO-CODEX-v0.1.4.apk": {
-      "size": 26466611,
-      "sha256": "768683585b87bdac61e70b94c06ec4c240856e173d8095b98c374ae4c4300fcc"
+    "PRIYO-CODEX-v0.1.5.apk": {
+      "size": 26581187,
+      "sha256": "55ab7752152bcdaa838d2d5d03bdaa2574ba0c5a9bf1b59f37f54957f428ed99"
     },
-    "PRIYO-CODEX-v0.1.4-chroot.apk": {
-      "size": 32657867,
-      "sha256": "04e35ca3dba5eb3ada2b31d68c347adde82c9fd0fd72f3578dc4fc0f55b4ca74"
+    "PRIYO-CODEX-v0.1.5-chroot.apk": {
+      "size": 32791679,
+      "sha256": "e68ca5b28ef6fbc02216bcf42f091d28daa4e278ad5c0d153b7772f5f2041d84"
     },
-    "PRIYO-CODEX-v0.1.4-x86_64.apk": {
-      "size": 34661043,
-      "sha256": "820b914df3584bf40c2f8e8a3d28d4ecb2d69c885f9df235899fd2ef31332e15"
+    "PRIYO-CODEX-v0.1.5-x86_64.apk": {
+      "size": 34795619,
+      "sha256": "bb96467a4aa05eef782111fee57ad933b1f3a37c5aad902f4cd9ab2833df73e1"
     }
   },
   "beta": {
