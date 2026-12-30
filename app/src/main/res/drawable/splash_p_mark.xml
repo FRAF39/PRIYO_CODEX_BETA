@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PRIYO CODEX splash mark: the P. logo drawn as vectors, centered in its 720 x 720 canvas. Same proportions as the logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="240dp"
+    android:viewportWidth="720"
+    android:viewportHeight="720">
+    <group
+        android:translateX="-21"
+        android:translateY="-440">
+        <path
+            android:fillColor="#F4F7FD"
+            android:fillType="evenOdd"
+            android:pathData="M264,656 H380 C440,656 493,700 493,758 C493,816 440,860 380,860 H328 V944 H264 Z M328,714 V800 H380 C404,800 424,781 424,757 C424,733 404,714 380,714 Z" />
+        <path
+            android:fillColor="#63DBFF"
+            android:pathData="M461,885 H498 V922 H461 Z" />
+    </group>
+</vector>
