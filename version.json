@@ -1,18 +1,17 @@
 {
-  "version_code": 183,
-  "version_name": "0.1.5",
+  "version_code": 184,
+  "version_name": "0.1.6",
   "min_supported_version_code": 2,
   "changelog": [
-    "Long-press the floating pet over another app and tap Talk to start Jarvis",
-    "Wide chat tables scroll sideways in Grid. Tables with three or more columns can switch to Cards",
-    "Zoomed chat images look sharper. Tap a full-screen image to hide or show the controls",
-    "Set a separate startup timeout for each Codex MCP server",
-    "Jarvis keeps watching Antigravity cloud tasks after a no-progress alert and reports the result when it arrives",
-    "Improved Antigravity cloud chat recovery after a connection drops",
-    "Choose how long Jarvis waits for a follow-up, from 2 to 30 seconds",
-    "Improved Settings layouts in narrow windows and with large text",
-    "Fixed the Connect to PC switch ignoring taps",
-    "REA detects older JADX installations and checks each component before reporting success"
+    "New splash screen with the P. logo and the PRIYO CODEX wordmark",
+    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a side panel for Antigravity, Claude Code, OpenCode and Codex chats",
+    "In Codex, /btw follow-ups stay in the same temporary side chat. Review approval requests in the side panel",
+    "Tap the up arrow beside a queued message to see what is holding it up. In Antigravity chats you can send one follow-up at the agent's next step",
+    "Fixed a bug that could send a queued Codex message twice when the up arrow was tapped quickly",
+    "Antigravity cloud chats keep saved messages and pending follow-ups visible while history loads. You can retry loading without resending",
+    "Jarvis tracks long Antigravity cloud tasks more reliably across restarts and recognizes final answers followed by tool or status updates",
+    "Markdown and HTML exports use less memory for long chats. If an export fails, no partial file is left in Downloads",
+    "The built-in guide explains how to recover from a missing JADX installation or a possible zip bomb warning in REA"
   ],
   "is_critical": false,
   "beta": {
