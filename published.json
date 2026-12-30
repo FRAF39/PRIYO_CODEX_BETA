@@ -1,33 +1,32 @@
 {
-  "version_code": 183,
-  "version_name": "0.1.5",
+  "version_code": 184,
+  "version_name": "0.1.6",
   "changelog": [
-    "Long-press the floating pet over another app and tap Talk to start Jarvis",
-    "Wide chat tables scroll sideways in Grid. Tables with three or more columns can switch to Cards",
-    "Zoomed chat images look sharper. Tap a full-screen image to hide or show the controls",
-    "Set a separate startup timeout for each Codex MCP server",
-    "Jarvis keeps watching Antigravity cloud tasks after a no-progress alert and reports the result when it arrives",
-    "Improved Antigravity cloud chat recovery after a connection drops",
-    "Choose how long Jarvis waits for a follow-up, from 2 to 30 seconds",
-    "Improved Settings layouts in narrow windows and with large text",
-    "Fixed the Connect to PC switch ignoring taps",
-    "REA detects older JADX installations and checks each component before reporting success"
+    "New splash screen with the P. logo and the PRIYO CODEX wordmark",
+    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a side panel for Antigravity, Claude Code, OpenCode and Codex chats",
+    "In Codex, /btw follow-ups stay in the same temporary side chat. Review approval requests in the side panel",
+    "Tap the up arrow beside a queued message to see what is holding it up. In Antigravity chats you can send one follow-up at the agent's next step",
+    "Fixed a bug that could send a queued Codex message twice when the up arrow was tapped quickly",
+    "Antigravity cloud chats keep saved messages and pending follow-ups visible while history loads. You can retry loading without resending",
+    "Jarvis tracks long Antigravity cloud tasks more reliably across restarts and recognizes final answers followed by tool or status updates",
+    "Markdown and HTML exports use less memory for long chats. If an export fails, no partial file is left in Downloads",
+    "The built-in guide explains how to recover from a missing JADX installation or a possible zip bomb warning in REA"
   ],
   "min_supported_version_code": 2,
   "is_critical": false,
-  "published_at": "2026-12-29T03:26:01Z",
+  "published_at": "2026-12-30T05:38:51Z",
   "assets": {
-    "PRIYO-CODEX-v0.1.5.apk": {
-      "size": 26581187,
-      "sha256": "55ab7752152bcdaa838d2d5d03bdaa2574ba0c5a9bf1b59f37f54957f428ed99"
+    "PRIYO-CODEX-v0.1.6.apk": {
+      "size": 26627312,
+      "sha256": "7fa5e0a27e087afbde95828be8d5436422d92e6a95f9bdfcabc41ca9973e634b"
     },
-    "PRIYO-CODEX-v0.1.5-chroot.apk": {
-      "size": 32791679,
-      "sha256": "e68ca5b28ef6fbc02216bcf42f091d28daa4e278ad5c0d153b7772f5f2041d84"
+    "PRIYO-CODEX-v0.1.6-chroot.apk": {
+      "size": 32838424,
+      "sha256": "f4e00c444f4ee00c81de08fe1c0056a45936effca0d67595d294ab0aed2deccd"
     },
-    "PRIYO-CODEX-v0.1.5-x86_64.apk": {
-      "size": 34795619,
-      "sha256": "bb96467a4aa05eef782111fee57ad933b1f3a37c5aad902f4cd9ab2833df73e1"
+    "PRIYO-CODEX-v0.1.6-x86_64.apk": {
+      "size": 34844352,
+      "sha256": "93744111276b8ee84057bef2f8e9340adb85611a71ee3deb114eff19271b5de2"
     }
   },
   "beta": {
