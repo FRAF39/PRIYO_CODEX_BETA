@@ -134,7 +134,7 @@ object ConversationExportHelper {
         }
     }
 
-    private fun saveToPskCodexExports(
+    private fun saveToPriyoCodexExports(
         context: Context,
         fileName: String,
         mimeType: String,
