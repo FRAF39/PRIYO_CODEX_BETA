@@ -164,6 +164,8 @@ object JarvisFloating : LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDi
                     card = base && (expanded || (!hidden && (look.notice || pill))),
                     sheet = base && sheet
                 )
+            }.combine(ai.pskcodx.ui.homescreen.QuickCapture.hidingOverlay) { shown, hide ->
+                if (hide) Shown(false, false, false) else shown
             }.distinctUntilChanged().collect { show(it) }
         }
 

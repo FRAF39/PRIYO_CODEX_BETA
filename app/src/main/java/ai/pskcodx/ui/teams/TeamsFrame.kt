@@ -5,6 +5,7 @@ package ai.pskcodx.ui.teams
 import ai.pskcodx.i18n.L
 import ai.pskcodx.theme.ChatType
 import ai.pskcodx.ui.chat.chatDrawingInsets
+import ai.pskcodx.ui.chat.conversationHeaderFade
 import ai.pskcodx.ui.chat.headerLayout
 import ai.pskcodx.ui.components.*
 import androidx.compose.foundation.background
@@ -61,7 +62,7 @@ internal fun TeamsHeader(
 ) {
     val anchor = rememberChatAnchor()
     var open by remember(anchor) { mutableStateOf(false) }
-    ChatHeaderBand { backdrop ->
+    ChatHeaderBand(fallbackBrush = if (tabs == null) conversationHeaderFade() else null) { backdrop ->
         Column(
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(chatDrawingInsets().only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
