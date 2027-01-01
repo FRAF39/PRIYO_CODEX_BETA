@@ -7,6 +7,24 @@ edit it by hand.
 For what the app can do today, see the [README](README.md) and the [docs](https://github.com/FRAF39/PRIYO_CODEX_BETA/blob/main/docs/). The whole
 documentation as one text file, for AI tools: [llms-full.txt](https://github.com/FRAF39/PRIYO_CODEX_BETA/blob/main/llms-full.txt).
 
+## 0.1.7 · 2027-01-01
+
+1. Organize chats in folders on your phone. Move several chats at once, drag a chat to a folder, or undo a move
+2. Choose how to group chats, customize folder icons and counts, or back up and restore your folder organization in Settings
+3. Open PDFs from chat or Files. Scroll continuously or page by page, switch to Sepia or Night, and search text on Android 15 and later
+4. Ask about a whole PDF page or select an area to share. Review the image before sending
+5. Use the redesigned + menu: upload a copy from your phone, or reference the original file in the workspace
+6. Share text, links and files from other Android apps into a new or existing chat
+7. Save a model, project and instructions as a chat preset and start new drafts from it
+8. Queue messages while offline and choose when they send. Find pending messages in + → Offline messages
+9. Record voice notes with the screen locked. Play chat audio in the background, skip ten seconds or change speed
+10. Open Quick actions from Android Quick Settings or the Jarvis orb, and add home screen widgets for Mini Apps, voice notes and presets
+11. Mini Apps can propose chat drafts or ask for a one-time agent reply with your approval
+12. Expand a thinking step and long-press to copy only the text or code you need
+13. Set Blur strength to 0% to turn off glass effects. Control header and message box transparency separately
+14. Reduced repeated microphone beeps during hands-free Jarvis conversations on Android 13 and later
+15. Fixed Antigravity MCP approvals that could fail in Teams, notifications and the floating pet while the agent worked in the background
+
 ## 0.1.6 · 2026-12-30
 
 1. New splash screen with the P. logo and the PRIYO CODEX wordmark
@@ -44,7 +62,7 @@ documentation as one text file, for AI tools: [llms-full.txt](https://github.com
 
 1. First public release of PRIYO CODEX (version 0.1).
 
-## 3.0.0-beta.8 (beta) · 2026-12-30
+## 3.0.0-beta.8 (beta) · 2027-01-01
 
 1. Expand a Codex chat in the sidebar to see its subagents. Open a subagent’s chat directly from the tool that started it
 2. Check Context and Prompt cache above the message box or beside the model. See how much context is in use, cache reads and writes, and estimated time remaining when available
@@ -60,7 +78,7 @@ documentation as one text file, for AI tools: [llms-full.txt](https://github.com
 12. TalkBack now announces Linux update status. Choose Read terminal output to review the latest output as selectable text
 13. Fixed virtual screen startup and wake lock handling on devices where Android restricts separate display groups
 
-## 3.0.0-alpha.2 (alpha) · 2026-12-30
+## 3.0.0-alpha.2 (alpha) · 2027-01-01
 
 1. Added more options to Settings. The update is still in progress.
 

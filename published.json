@@ -1,32 +1,38 @@
 {
-  "version_code": 184,
-  "version_name": "0.1.6",
+  "version_code": 185,
+  "version_name": "0.1.7",
   "changelog": [
-    "New splash screen with the P. logo and the PRIYO CODEX wordmark",
-    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a side panel for Antigravity, Claude Code, OpenCode and Codex chats",
-    "In Codex, /btw follow-ups stay in the same temporary side chat. Review approval requests in the side panel",
-    "Tap the up arrow beside a queued message to see what is holding it up. In Antigravity chats you can send one follow-up at the agent's next step",
-    "Fixed a bug that could send a queued Codex message twice when the up arrow was tapped quickly",
-    "Antigravity cloud chats keep saved messages and pending follow-ups visible while history loads. You can retry loading without resending",
-    "Jarvis tracks long Antigravity cloud tasks more reliably across restarts and recognizes final answers followed by tool or status updates",
-    "Markdown and HTML exports use less memory for long chats. If an export fails, no partial file is left in Downloads",
-    "The built-in guide explains how to recover from a missing JADX installation or a possible zip bomb warning in REA"
+    "Organize chats in folders on your phone. Move several chats at once, drag a chat to a folder, or undo a move",
+    "Choose how to group chats, customize folder icons and counts, or back up and restore your folder organization in Settings",
+    "Open PDFs from chat or Files. Scroll continuously or page by page, switch to Sepia or Night, and search text on Android 15 and later",
+    "Ask about a whole PDF page or select an area to share. Review the image before sending",
+    "Use the redesigned + menu: upload a copy from your phone, or reference the original file in the workspace",
+    "Share text, links and files from other Android apps into a new or existing chat",
+    "Save a model, project and instructions as a chat preset and start new drafts from it",
+    "Queue messages while offline and choose when they send. Find pending messages in + → Offline messages",
+    "Record voice notes with the screen locked. Play chat audio in the background, skip ten seconds or change speed",
+    "Open Quick actions from Android Quick Settings or the Jarvis orb, and add home screen widgets for Mini Apps, voice notes and presets",
+    "Mini Apps can propose chat drafts or ask for a one-time agent reply with your approval",
+    "Expand a thinking step and long-press to copy only the text or code you need",
+    "Set Blur strength to 0% to turn off glass effects. Control header and message box transparency separately",
+    "Reduced repeated microphone beeps during hands-free Jarvis conversations on Android 13 and later",
+    "Fixed Antigravity MCP approvals that could fail in Teams, notifications and the floating pet while the agent worked in the background"
   ],
   "min_supported_version_code": 2,
   "is_critical": false,
-  "published_at": "2026-12-30T05:38:51Z",
+  "published_at": "2027-01-01T17:47:53Z",
   "assets": {
-    "PRIYO-CODEX-v0.1.6.apk": {
-      "size": 26627312,
-      "sha256": "7fa5e0a27e087afbde95828be8d5436422d92e6a95f9bdfcabc41ca9973e634b"
+    "PRIYO-CODEX-v0.1.7.apk": {
+      "size": 26788572,
+      "sha256": "1efea034ed7e977defc93d82246496fadf56b27c2dbe9d3c5c6ab526e34bad1e"
     },
-    "PRIYO-CODEX-v0.1.6-chroot.apk": {
-      "size": 32838424,
-      "sha256": "f4e00c444f4ee00c81de08fe1c0056a45936effca0d67595d294ab0aed2deccd"
+    "PRIYO-CODEX-v0.1.7-chroot.apk": {
+      "size": 32999994,
+      "sha256": "e808f71a210f6831e95cbdf6f15e6a4e615195eabdae3fbf062761e1272d16b1"
     },
-    "PRIYO-CODEX-v0.1.6-x86_64.apk": {
-      "size": 34844352,
-      "sha256": "93744111276b8ee84057bef2f8e9340adb85611a71ee3deb114eff19271b5de2"
+    "PRIYO-CODEX-v0.1.7-x86_64.apk": {
+      "size": 35005886,
+      "sha256": "4b92b2148479d99bbe75d7805a3c60eeb89636e79d0219072cfe3d7e0f314301"
     }
   },
   "beta": {
